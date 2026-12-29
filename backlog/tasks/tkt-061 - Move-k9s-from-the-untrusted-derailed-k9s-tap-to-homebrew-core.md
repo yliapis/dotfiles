@@ -1,9 +1,13 @@
 ---
 id: TKT-061
 title: Move k9s from the untrusted derailed/k9s tap to homebrew/core
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-29T23:02:00Z'
+updated_date: '2026-12-29T23:02:50Z'
+field_updated_at:
+  status: '2026-12-29T23:02:50.313Z'
+  content: '2026-12-29T23:02:50.313Z'
 labels:
   - brewfile
   - machine-state
@@ -18,6 +22,13 @@ ordinal: 58000
 workflow_history:
   - at: '2026-12-29T23:02:01Z'
     status: To Do
+  - at: '2026-12-29T23:02:28Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-29T23:02:50Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -37,7 +48,24 @@ The Brewfile already asks for homebrew/core `k9s`, but this Mac still has the co
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The installed k9s comes from homebrew/core at the current stable version
-- [ ] #2 derailed/k9s is no longer tapped
-- [ ] #3 k9s version runs and Brewfile k9s is still reported as satisfied
+- [x] #1 The installed k9s comes from homebrew/core at the current stable version
+- [x] #2 derailed/k9s is no longer tapped
+- [x] #3 k9s version runs and Brewfile k9s is still reported as satisfied
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Verified 2026-12-29 on macOS with Homebrew 7.0.24. The bottle was fetched before the uninstall.
+
+- AC1: `INSTALL_RECEIPT.json` shows source tap `homebrew/core`, version 0.60.0, equal to the current stable in `brew info`.
+- AC2: `brew tap` has no derailed entry; `brew untap derailed/k9s` exited 0.
+- AC3: `k9s version` prints 0.60.0 and exits 0; `brew bundle check` on `brew "k9s"` is satisfied.
+- Side effect: `brew uninstall` autoremoved the orphaned formula `highway` 1.4.0. `brew missing` reports no missing dependency.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Replaced k9s 0.50.18 from derailed/k9s with 0.60.0 from homebrew/core and removed the tap. Brewfile unchanged.
+<!-- SECTION:FINAL_SUMMARY:END -->
