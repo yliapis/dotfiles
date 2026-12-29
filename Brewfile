@@ -6,7 +6,6 @@ tap "gentleman-programming/tap", trusted: { formula: "engram" }
 tap "getagentseal/codeburn", trusted: { formula: "codeburn" }
 tap "hashicorp/tap", trusted: { formula: "terraform" }
 tap "janekbaraniewski/tap", trusted: { formula: "openusage" }
-tap "nicosuave/tap", trusted: { formula: "memex" }
 
 ###############################
 #     cli tools               #
@@ -165,7 +164,7 @@ brew "gentleman-programming/tap/engram", trusted: true
 brew "getagentseal/codeburn/codeburn", trusted: true
 brew "ccusage"
 brew "herdr"
-brew "nicosuave/tap/memex", trusted: true
+brew "memex"
 brew "hermes-agent"
 brew "janekbaraniewski/tap/openusage", trusted: true
 # @latest tracks the Claude Code latest channel instead of stable;
