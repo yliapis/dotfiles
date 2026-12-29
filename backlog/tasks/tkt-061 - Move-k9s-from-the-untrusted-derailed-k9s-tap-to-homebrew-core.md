@@ -4,10 +4,10 @@ title: Move k9s from the untrusted derailed/k9s tap to homebrew/core
 status: Done
 assignee: []
 created_date: '2026-12-29T23:02:00Z'
-updated_date: '2026-12-29T23:02:50Z'
+updated_date: '2026-12-29T23:03:20Z'
 field_updated_at:
   status: '2026-12-29T23:02:50.313Z'
-  content: '2026-12-29T23:02:50.313Z'
+  content: '2026-12-29T23:03:20.875Z'
 labels:
   - brewfile
   - machine-state
@@ -61,7 +61,8 @@ Verified 2026-12-29 on macOS with Homebrew 7.0.24. The bottle was fetched before
 - AC1: `INSTALL_RECEIPT.json` shows source tap `homebrew/core`, version 0.60.0, equal to the current stable in `brew info`.
 - AC2: `brew tap` has no derailed entry; `brew untap derailed/k9s` exited 0.
 - AC3: `k9s version` prints 0.60.0 and exits 0; `brew bundle check` on `brew "k9s"` is satisfied.
-- Side effect: `brew uninstall` autoremoved the orphaned formula `highway` 1.4.0. `brew missing` reports no missing dependency.
+- Side effect: `brew uninstall` autoremoved the orphaned formula `highway` 1.4.0. No installed receipt lists it as a dependency.
+- Correction: an earlier version of this note said `brew missing` was clean. It reports `gcloud-cli: python@3.11`. That comes from the old gcloud-cli 575.0.0 receipt and is not related to this ticket; `gcloud --version` exits 0 on its own Python 3.14.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
