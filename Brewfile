@@ -135,7 +135,6 @@ brew "mypy"
 cask_args appdir: "/Applications" if OS.mac?
 
 # web browers
-cask "arc" if OS.mac?
 cask "brave-browser" if OS.mac?
 cask "google-chrome" if OS.mac?
 
