@@ -1,9 +1,13 @@
 ---
 id: TKT-060
 title: Drop github.copilot-chat from Brewfile now that VS Code bundles it
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-29T23:01:58Z'
+updated_date: '2026-12-29T23:02:27Z'
+field_updated_at:
+  status: '2026-12-29T23:02:27.974Z'
+  content: '2026-12-29T23:02:27.974Z'
 labels:
   - brewfile
   - refresh
@@ -12,12 +16,21 @@ dependencies: []
 references:
   - Brewfile:217-218
   - install.sh:286-289
+modified_files:
+  - Brewfile
 priority: high
 type: fix
 ordinal: 57000
 workflow_history:
   - at: '2026-12-29T23:02:00Z'
     status: To Do
+  - at: '2026-12-29T23:02:10Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-29T23:02:27Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -39,7 +52,23 @@ workflow_history:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Brewfile has no github.copilot-chat line and no empty vscode section left behind
-- [ ] #2 brew bundle with the repo Brewfile and the install.sh environment exits 0
-- [ ] #3 Copilot Chat is still present in VS Code as a built-in extension
+- [x] #1 Brewfile has no github.copilot-chat line and no empty vscode section left behind
+- [x] #2 brew bundle with the repo Brewfile and the install.sh environment exits 0
+- [x] #3 Copilot Chat is still present in VS Code as a built-in extension
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Verified 2026-12-29 on macOS with Homebrew 7.0.24 and VS Code 1.128.0.
+
+- AC1: `grep -c vscode Brewfile` prints 0; the section header and separator are gone too.
+- AC2: `brew bundle` on a Brewfile with only the old line exits 1 with the downgrade error. After the edit, `brew bundle --file=Brewfile` with `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1` exits 0: `157 Brewfile dependencies now installed.`
+- AC3: the VS Code app bundle has `extensions/copilot` = copilot-chat 0.56.0.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Removed the vscode section from Brewfile. brew bundle exits 0 again, and Copilot Chat comes from VS Code itself.
+<!-- SECTION:FINAL_SUMMARY:END -->

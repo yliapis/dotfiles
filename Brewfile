@@ -211,8 +211,3 @@ cask "raycast" if OS.mac?
 cask "stats" if OS.mac?
 cask "the-unarchiver" if OS.mac?
 cask "darrylmorley/whatcable/whatcable", trusted: true if OS.mac?
-
-###############################
-
-# vscode settings
-vscode "github.copilot-chat"
