@@ -61,10 +61,11 @@ Brewfile uses postfix `if OS.mac?` / `if OS.linux?` (see TKT-013).
 | Linux-capable CLI cask | none |
 
 CLI casks that stay unguarded so Linux `BREW_BUNDLE=1` still gets them:
-`claude-code@latest` (was `claude-code`), `codex`, `cursor`, `devin-cli`,
-`gcloud-cli`, `font-jetbrains-mono-nerd-font`. Do not add `if OS.mac?` to
-that set. Derive the live set from the Brewfile (`cask` lines with no
-OS postfix) rather than treating this list as the only truth.
+`claude-code@latest` (was `claude-code`), `codex`, `grok-build-app` (was
+`cursor`), `devin-cli`, `gcloud-cli`, `font-jetbrains-mono-nerd-font`. Do
+not add `if OS.mac?` to that set. Derive the live set from the Brewfile
+(`cask` lines with no OS postfix) rather than treating this list as the
+only truth.
 
 `cask_args appdir: "/Applications"` stays `if OS.mac?`.
 

@@ -1,9 +1,12 @@
 ---
 id: TKT-065
 title: Decide how Brewfile tracks Cursor after its rename to grok-build-app
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-29T23:02:04Z'
+updated_date: '2026-12-29T23:04:24Z'
+field_updated_at:
+  status: '2026-12-29T23:04:24.463Z'
 labels:
   - brewfile
   - needs-decision
@@ -19,6 +22,9 @@ ordinal: 62000
 workflow_history:
   - at: '2026-12-29T23:02:05Z'
     status: To Do
+  - at: '2026-12-29T23:04:24Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

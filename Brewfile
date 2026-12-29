@@ -171,7 +171,7 @@ brew "janekbaraniewski/tap/openusage", trusted: true
 # it conflicts with the plain claude-code cask, so only one can be installed.
 cask "claude-code@latest"
 cask "codex"
-cask "cursor"
+cask "grok-build-app"
 cask "devin-cli"
 cask "docker-desktop" if OS.mac?
 cask "utm" if OS.mac?
