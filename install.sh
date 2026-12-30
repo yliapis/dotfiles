@@ -54,10 +54,11 @@
 #   APT_UPGRADE=0         Both modes, Linux only: apt-get update plus
 #                         apt-get upgrade when 1. No-op where apt-get is
 #                         absent, macOS included.
-#   TAILSCALE_HEADLESS=0  Both modes, macOS on Apple silicon only: when 1, run
-#                         tailscaled at boot instead of the Tailscale app, sign
-#                         in, and TURN OFF FILEVAULT (disk encryption). Needed
-#                         once; later runs detect the daemon. See README.md.
+#   TAILSCALE_HEADLESS=0  Both modes, macOS on Apple silicon only: when 1,
+#                         UNINSTALL THE TAILSCALE APP, run tailscaled at boot
+#                         in its place, sign in, and TURN OFF FILEVAULT (disk
+#                         encryption). Needed once; later runs detect the
+#                         daemon. See README.md.
 #   MACOS_ALWAYS_ON=0     Both modes, macOS only: when 1, stop idle sleep and,
 #                         where supported, restart after a power cut.
 #   CLEAR_CACHE=0         Refresh only: brew bundle cleanup --force when 1.

@@ -204,11 +204,16 @@ cask "ledger-wallet" if OS.mac?
 cask "rectangle" if OS.mac?
 cask "pearcleaner" if OS.mac?
 cask "protonvpn" if OS.mac?
-# TAILSCALE_HEADLESS=1 (install.sh) swaps the app for the tailscaled daemon, and
-# its launchd file keeps later runs on it. brew only passes HOMEBREW_* through.
+# TAILSCALE_HEADLESS=1 (install.sh) swaps the app for the tailscaled daemon.
+# Three markers keep later runs off the app, which would otherwise come back and
+# fight the daemon: the env var for the run that switches (brew only passes
+# HOMEBREW_* through), the daemon's launchd file once it is in, and the formula
+# in between, while the app is gone but the switch is unfinished. The way back
+# to the app is to uninstall the formula; see README.md.
 if OS.mac?
   if ENV["HOMEBREW_TAILSCALE_HEADLESS"] == "1" ||
-     File.exist?("/Library/LaunchDaemons/com.tailscale.tailscaled.plist")
+     File.exist?("/Library/LaunchDaemons/com.tailscale.tailscaled.plist") ||
+     File.exist?("#{HOMEBREW_PREFIX}/opt/tailscale/bin/tailscaled")
     brew "tailscale"
   else
     cask "tailscale-app"

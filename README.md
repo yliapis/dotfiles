@@ -49,9 +49,13 @@ starts at boot, before anyone logs in. It needs Apple silicon and a terminal,
 because it asks for your password and a Tailscale sign-in. You set it once:
 later refreshes detect the daemon, keep it updated, and leave FileVault alone.
 
-If the Tailscale app is installed, the script changes nothing and prints how to
-remove it. Do that at the Mac or on its local network, because it drops the
-Tailscale connection.
+If the Tailscale app is installed, the script uninstalls it first, because the
+two cannot run together. Do this at the Mac or on its local network, because it
+drops the Tailscale connection. The app's network extension usually outlives
+the app; when it does, the script asks you to reboot and run it again. Once
+the `tailscale` formula is installed, the Brewfile stops offering the app, so a
+refresh between those two steps cannot put it back. An unattended run with no
+terminal removes nothing and says so.
 
 `tailscaled` has some limits:
 
@@ -69,6 +73,9 @@ sudo tailscaled uninstall-system-daemon
 brew uninstall --formula tailscale
 make refresh
 ```
+
+Uninstalling the formula is the step that lets the Brewfile offer the app
+again; `make refresh` then installs it.
 
 Then turn FileVault back on in System Settings > Privacy & Security.
 

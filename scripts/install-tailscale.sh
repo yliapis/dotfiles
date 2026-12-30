@@ -7,6 +7,8 @@
 # macOS: skipped by default, because the Brewfile cask tailscale-app covers it.
 # With TAILSCALE_HEADLESS=1, or once the daemon is installed, it runs the
 # open-source tailscaled at boot, before anyone logs in:
+#   - UNINSTALLS THE TAILSCALE APP, which cannot run next to tailscaled, so
+#     this Mac drops off Tailscale until the daemon signs in
 #   - installs or updates /usr/local/bin/tailscaled from the Homebrew formula
 #   - signs in with `tailscale up`
 #   - TURNS OFF FILEVAULT (only when TAILSCALE_HEADLESS=1 is set for this run)
@@ -18,7 +20,12 @@
 set -euo pipefail
 
 readonly APP="/Applications/Tailscale.app"
-readonly CASK_RECEIPT="/opt/homebrew/Caskroom/tailscale-app"
+readonly CASK="tailscale-app"
+readonly CASK_RECEIPT="/opt/homebrew/Caskroom/$CASK"
+readonly APP_BUNDLE_ID="io.tailscale.ipn.macsys"
+readonly APP_PKG_ID="com.tailscale.ipn.macsys"
+# The app, and the network extension that outlives it until a reboot.
+readonly APP_PROCESSES='Tailscale\.app/Contents/|io\.tailscale\.ipn'
 readonly FORMULA_BIN="/opt/homebrew/opt/tailscale/bin"
 readonly DAEMON="/usr/local/bin/tailscaled"
 readonly LABEL="com.tailscale.tailscaled"
@@ -32,27 +39,29 @@ err() { echo "[install-tailscale] Error: $*" >&2; }
 # sudo, tailscale up and fdesetup all need someone to answer them.
 have_terminal() { [ -t 0 ]; }
 
-# Refuse before anything changes. Every branch says what to do next.
+app_installed() { [ -d "$CASK_RECEIPT" ] || [ -d "$APP" ]; }
+
+# Decide before anything changes: refuse, or name what the run will remove.
+# Every branch says what to do next.
 check_macos() {
   local plist
   if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != "1" ]; then
     err "the Tailscale daemon setup needs Apple silicon. Nothing was changed."
     return 1
   fi
-  if [ -d "$CASK_RECEIPT" ] || [ -d "$APP" ]; then
-    err "the Tailscale app is installed and cannot run next to tailscaled. Nothing was changed."
-    echo "  Removing it drops this Mac's Tailscale connection, so be at the Mac or on its local network."
-    if [ -d "$CASK_RECEIPT" ]; then
-      echo "  1. brew uninstall --cask tailscale-app"
-    else
-      echo "  1. Quit Tailscale, delete $APP and empty the Trash"
+  if app_installed; then
+    # Uninstalling it needs sudo, and it cuts this Mac off Tailscale until the
+    # daemon signs in, so an unattended run must never start that.
+    if ! have_terminal; then
+      err "the Tailscale app is installed and cannot run next to tailscaled. Uninstalling it needs a terminal. Nothing was changed."
+      echo "  Run at the Mac, or on its local network: TAILSCALE_HEADLESS=1 $0"
+      return 1
     fi
-    echo "  2. Reboot"
-    echo "  3. Re-run with TAILSCALE_HEADLESS=1"
-    return 1
-  fi
-  if pgrep -f 'Tailscale\.app/Contents/|io\.tailscale\.ipn' >/dev/null; then
-    err "part of the removed Tailscale app is still running. Reboot, then re-run. Nothing was changed."
+    say "the Tailscale app is installed; it will be uninstalled, and this Mac drops off Tailscale until the daemon signs in"
+  elif pgrep -f "$APP_PROCESSES" >/dev/null; then
+    err "the Tailscale app is gone, but its network extension is still running. Nothing was changed."
+    echo "  Reboot, then re-run with TAILSCALE_HEADLESS=1. The Brewfile leaves the app"
+    echo "  off this Mac while the tailscale formula is installed, so nothing undoes this."
     return 1
   fi
   for plist in "$DAEMONS_DIR" "$HOME/Library/LaunchAgents"; do
@@ -67,6 +76,36 @@ check_macos() {
       return 1
     fi
   done
+}
+
+# The app and tailscaled both claim this Mac's Tailscale connection, so the app
+# goes before the daemon arrives. The cask's own uninstall knows the pkg receipt
+# and the login item; a copy installed by hand is removed by hand. The app's
+# network extension often outlives it, and only a reboot clears that.
+remove_app() {
+  local i
+  say "uninstalling the Tailscale app; this Mac drops off Tailscale until the daemon signs in"
+  if [ -d "$CASK_RECEIPT" ] && ! brew uninstall --cask "$CASK"; then
+    err "brew could not uninstall the Tailscale app, so nothing else was changed."
+    return 1
+  fi
+  if [ -d "$APP" ]; then
+    osascript -e "quit app id \"$APP_BUNDLE_ID\"" >/dev/null 2>&1 || true
+    if ! sudo rm -rf "$APP"; then
+      err "could not delete $APP, so nothing else was changed."
+      return 1
+    fi
+  fi
+  if pkgutil --pkg-info "$APP_PKG_ID" >/dev/null 2>&1; then
+    sudo pkgutil --forget "$APP_PKG_ID" >/dev/null || true
+  fi
+  for ((i = 0; i < 30; i++)); do
+    pgrep -f "$APP_PROCESSES" >/dev/null || return 0
+    sleep 1
+  done
+  err "the Tailscale app is uninstalled, but its network extension is still running."
+  echo "  Only a reboot clears it. Reboot, then re-run with TAILSCALE_HEADLESS=1."
+  return 1
 }
 
 # Running, NeedsLogin, Stopped, ... or empty when the daemon does not answer.
@@ -256,13 +295,24 @@ turn_off_filevault() {
 
 install_macos() {
   if [ "${TAILSCALE_HEADLESS:-0}" != "1" ] && [ ! -e "$PLIST" ]; then
-    say "macOS uses the Brewfile cask tailscale-app; skipping"
+    # install.sh drops TAILSCALE_HEADLESS for the rest of a run whose check
+    # refused, so a half-finished switch lands here too. Say which it is.
+    if [ -x "$FORMULA_BIN/tailscaled" ] && ! app_installed; then
+      say "the switch to tailscaled is unfinished: the app is gone, the daemon is not in yet, and the Brewfile is keeping the app off"
+      say "finish it with TAILSCALE_HEADLESS=1, or go back to the app as README.md says"
+    else
+      say "macOS uses the Brewfile cask tailscale-app; skipping"
+    fi
     return 0
   fi
   check_macos || return 1
+  # Before the app goes, so a missing formula never leaves this Mac with neither.
   if [ ! -x "$FORMULA_BIN/tailscaled" ]; then
     err "the tailscale formula is missing. Run: TAILSCALE_HEADLESS=1 ./install.sh --refresh"
     return 1
+  fi
+  if app_installed; then
+    remove_app || return 1
   fi
   if [ -e "$PLIST" ] && cmp -s "$FORMULA_BIN/tailscaled" "$DAEMON"; then
     say "tailscaled is up to date"
