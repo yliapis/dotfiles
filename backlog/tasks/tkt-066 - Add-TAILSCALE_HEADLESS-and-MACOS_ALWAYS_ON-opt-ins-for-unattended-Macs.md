@@ -1,13 +1,14 @@
 ---
 id: TKT-066
 title: Add TAILSCALE_HEADLESS and MACOS_ALWAYS_ON opt-ins for unattended Macs
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30T00:16:06Z'
-updated_date: '2026-12-30T00:33:27Z'
+updated_date: '2026-12-30T00:40:01Z'
 field_updated_at:
-  content: '2026-12-30T00:33:27.684Z'
   labels: '2026-12-30T00:33:27.684Z'
+  content: '2026-12-30T00:40:01.405Z'
+  status: '2026-12-30T00:40:01.405Z'
 labels:
   - install
   - estimate:L
@@ -20,12 +21,22 @@ references:
   - ai-coding/plugins/dotfiles-dev/skills/manage-packages/references/managers.md
   - https://tailscale.com/kb/1065/macos-variants
   - https://github.com/tailscale/tailscale/wiki/Tailscaled-on-macOS
+modified_files:
+  - install.sh
+  - Brewfile
+  - scripts/install-tailscale.sh
+  - README.md
+  - ai-coding/plugins/dotfiles-dev/skills/manage-packages/references/managers.md
 priority: medium
 type: feat
 ordinal: 63000
 workflow_history:
   - at: '2026-12-30T00:16:07Z'
     status: To Do
+  - at: '2026-12-30T00:40:01Z'
+    from: To Do
+    status: In Progress
+    checked: {ac: [1, 5, 16]}
 ---
 
 ## Description
@@ -101,11 +112,11 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With neither variable set, on a Mac without the daemon, the Brewfile still selects the tailscale-app cask and no Tailscale daemon or power setting changes
+- [x] #1 With neither variable set, on a Mac without the daemon, the Brewfile still selects the tailscale-app cask and no Tailscale daemon or power setting changes
 - [ ] #2 TAILSCALE_HEADLESS=1 on a Mac without the app installs the tailscale formula, not the cask, and leaves tailscaled running as a root LaunchDaemon from the root-owned /usr/local/bin/tailscaled
 - [ ] #3 launchd restarts tailscaled after the process is killed, both after the first install and after an update
 - [ ] #4 After a reboot with nobody logged in and FileVault fully off, tailscale ping from another device reaches the Mac
-- [ ] #5 TAILSCALE_HEADLESS=1 with the Tailscale app present prints the uninstall, reboot and re-run steps, leaves the app and its connection untouched, installs no formula or daemon, does not change FileVault, and reports the step as failed
+- [x] #5 TAILSCALE_HEADLESS=1 with the Tailscale app present prints the uninstall, reboot and re-run steps, leaves the app and its connection untouched, installs no formula or daemon, does not change FileVault, and reports the step as failed
 - [ ] #6 The script runs sudo tailscale up when signed out, stops waiting after a time limit, skips it when already signed in, and prints the command instead of waiting when there is no terminal
 - [ ] #7 After sign-in the script prints reminders to disable key expiry, remove the Mac's old device entry, and turn on Remote Login or Screen Sharing
 - [ ] #8 A later make refresh or bare brew bundle without the variable on a headless Mac does not install the app and leaves the daemon running, and the brew bundle cleanup preview does not list tailscale
@@ -116,7 +127,7 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 - [ ] #13 Without TAILSCALE_HEADLESS=1 the script never changes FileVault; on a Mac with the daemon and FileVault on, it only warns
 - [ ] #14 MACOS_ALWAYS_ON=1 works without TAILSCALE_HEADLESS, sets pmset sleep 0 and autorestart 1, does not call sudo when they are already set, and skips autorestart with a message where pmset -g cap does not list it
 - [ ] #15 On Linux both variables change nothing and scripts/install-tailscale.sh behaves as before
-- [ ] #16 The install.sh header, --help, README and managers.md document both variables, state that TAILSCALE_HEADLESS turns off disk encryption, cover the limits above, how to go back to the app and how to undo the power settings, and make mirrors-check passes
+- [x] #16 The install.sh header, --help, README and managers.md document both variables, state that TAILSCALE_HEADLESS turns off disk encryption, cover the limits above, how to go back to the app and how to undo the power settings, and make mirrors-check passes
 - [ ] #17 An update started from a session that then disconnects still finishes, and if the new daemon does not reconnect the previous version is restored and running
 - [ ] #18 TAILSCALE_HEADLESS=1 changes nothing and explains why on an Intel Mac, while the app's extension is still running, or when a sudo brew services Tailscale daemon exists
 - [ ] #19 TAILSCALE_HEADLESS=1 warns when the Mac can still go to sleep and names MACOS_ALWAYS_ON
@@ -141,3 +152,34 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
     - On the always-on Mac: install, sign-in, FileVault turning off, crash restart, a refresh without the variable, an upgrade over a Tailscale SSH session, and `tailscale ping` from another device after a reboot with nobody logged in. Wait until `fdesetup status` says FileVault is off before the reboot test.
     - On Linux: both variables change nothing.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented 2026-12-29 on the MacBook (macOS 26.6.2, Apple silicon, Tailscale app installed, FileVault on). Not yet run on the always-on Mac, so this stays In Progress.
+
+**Proven on the real system**
+
+- AC1: `brew bundle list` on the repo Brewfile selects `tailscale-app`; `brew bundle check` exits 0; the script skips.
+- AC5: `TAILSCALE_HEADLESS=1 ./scripts/install-tailscale.sh` in a terminal printed the removal steps and exited 1. FileVault stayed on, Tailscale stayed `Running`, and no formula or daemon was installed.
+- AC16: header, `--help`, README and `managers.md` updated; `make mirrors-check` passes.
+- Part of AC3: with real launchd, a user-session test job using Tailscale's launchd file plus `KeepAlive` came back 9 seconds after `kill -9`.
+
+**Passed only with stand-in commands** (`sudo`, `launchctl`, `fdesetup`, `pmset`, `tailscale`, `tailscaled`, `brew`)
+
+- AC6, AC7: sign-in, reminders, a failed sign-in, and no terminal.
+- AC8, AC10: a refresh without the variable keeps the daemon and calls no `sudo`.
+- AC9, AC17: upgrade; rollback when the new version never answers; the upgrade finishes after the terminal is closed halfway through.
+- AC11, AC12, AC13: FileVault turned off, refused, busy, already decrypting, and warning only. `make install` mode also exits 1 when it fails.
+- AC14, AC19: laptop and desktop power settings, no `sudo` when already set, and the sleep warning.
+- AC15: on simulated Linux, the old and new script give identical output.
+- AC18: Intel, extension still running, and existing Homebrew service.
+
+**To do on the always-on Mac** (at the Mac or on its local network)
+
+1. `make refresh TAILSCALE_HEADLESS=1 MACOS_ALWAYS_ON=1`, following the app removal steps if it stops.
+2. `sudo launchctl print system/com.tailscale.tailscaled` shows it running; `sudo pkill -9 tailscaled`, then `tailscale status` works again within a minute.
+3. `make refresh` without the variables: no app, no Tailscale `sudo` prompt.
+4. When `fdesetup status` says only "FileVault is Off.", reboot, do not log in, and run `tailscale ping <mac-name>` from another device.
+5. After the next Tailscale release, run `make refresh` over SSH through Tailscale.
+<!-- SECTION:NOTES:END -->

@@ -29,6 +29,53 @@ The sync writes under `$HOME` unless you set `SYNC_CODING_TOOLS_DEST`.
 make sync SYNC_CODING_TOOLS_DEST=/tmp/coding-tools
 ```
 
+## Unattended Mac
+
+Two opt-ins set up a Mac that you reach remotely. Both are off by default and
+do nothing on Linux.
+
+```sh
+make install TAILSCALE_HEADLESS=1 MACOS_ALWAYS_ON=1
+# or, on a Mac that is already set up:
+make refresh TAILSCALE_HEADLESS=1 MACOS_ALWAYS_ON=1
+```
+
+**`TAILSCALE_HEADLESS=1` turns off FileVault (disk encryption).** Anyone who
+takes the Mac can then read its disk. With FileVault on, the Mac is unreachable
+after a power cut until someone unlocks it in person.
+
+It also replaces the Tailscale app with the open-source `tailscaled`, which
+starts at boot, before anyone logs in. It needs Apple silicon and a terminal,
+because it asks for your password and a Tailscale sign-in. You set it once:
+later refreshes detect the daemon, keep it updated, and leave FileVault alone.
+
+If the Tailscale app is installed, the script changes nothing and prints how to
+remove it. Do that at the Mac or on its local network, because it drops the
+Tailscale connection.
+
+`tailscaled` has some limits:
+
+- There is no menu bar app and it does not update itself. After a manual
+  `brew upgrade`, the old version keeps running until the next `make refresh`.
+- The Mac can be an exit node but cannot use one.
+- Tailscale names do not resolve on the Mac until you set `100.100.100.100` as
+  its DNS server.
+- Tailscale recommends it only for unattended Macs run by experienced admins.
+
+To go back to the app:
+
+```sh
+sudo tailscaled uninstall-system-daemon
+brew uninstall --formula tailscale
+make refresh
+```
+
+Then turn FileVault back on in System Settings > Privacy & Security.
+
+`MACOS_ALWAYS_ON=1` stops the Mac going to sleep when idle and, where supported,
+restarts it after a power cut. To undo it, run `sudo pmset -a sleep 1` and
+`sudo pmset -a autorestart 0`.
+
 ## Makefile
 
 Common tasks are wrapped in a `Makefile`. List all targets with:

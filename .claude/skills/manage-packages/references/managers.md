@@ -140,8 +140,12 @@ Double quotes are the Brewfile default. Do not restyle neighbors.
 Do not add a snap when the user asked for Homebrew.
 
 Linux Tailscale is `scripts/install-tailscale.sh`, which runs
-https://tailscale.com/install.sh (apt on Ubuntu). Do not add
-`brew "tailscale"`. macOS uses `cask "tailscale-app" if OS.mac?`.
+https://tailscale.com/install.sh (apt on Ubuntu). macOS uses
+`cask "tailscale-app"`, or `brew "tailscale"` on a Mac set up with
+`TAILSCALE_HEADLESS=1`, which runs `tailscaled` at boot and turns off
+FileVault. Keep both lines inside their Brewfile `if` block, and do not
+add `brew "tailscale"` anywhere else. The README section "Unattended Mac"
+covers its limits, `MACOS_ALWAYS_ON=1`, and how to undo both.
 
 Linux llama.cpp is `scripts/install-llama.cpp.sh`, which runs
 https://llama.app/install.sh (probes CUDA, then ROCm, Vulkan, CPU).

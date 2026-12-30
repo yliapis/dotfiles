@@ -204,7 +204,16 @@ cask "ledger-wallet" if OS.mac?
 cask "rectangle" if OS.mac?
 cask "pearcleaner" if OS.mac?
 cask "protonvpn" if OS.mac?
-cask "tailscale-app" if OS.mac?
+# TAILSCALE_HEADLESS=1 (install.sh) swaps the app for the tailscaled daemon, and
+# its launchd file keeps later runs on it. brew only passes HOMEBREW_* through.
+if OS.mac?
+  if ENV["HOMEBREW_TAILSCALE_HEADLESS"] == "1" ||
+     File.exist?("/Library/LaunchDaemons/com.tailscale.tailscaled.plist")
+    brew "tailscale"
+  else
+    cask "tailscale-app"
+  end
+end
 cask "raycast" if OS.mac?
 cask "stats" if OS.mac?
 cask "the-unarchiver" if OS.mac?

@@ -13,6 +13,8 @@
 #   SYNC_CODING_TOOLS_DEST=/path ./install.sh  # sync under /path (default: $HOME)
 #   BREW_BUNDLE_MAS=1 ./install.sh --refresh  # also run mas.Brewfile
 #   CLEAR_CACHE=1 ./install.sh --refresh
+#   TAILSCALE_HEADLESS=1 ./install.sh  # macOS: Tailscale at boot; TURNS OFF FILEVAULT
+#   MACOS_ALWAYS_ON=1 ./install.sh    # macOS: no idle sleep, restart after a power cut
 #
 # Modes:
 #   install   (default) platform/shell detect, Homebrew, optional Brewfile,
@@ -52,6 +54,12 @@
 #   APT_UPGRADE=0         Both modes, Linux only: apt-get update plus
 #                         apt-get upgrade when 1. No-op where apt-get is
 #                         absent, macOS included.
+#   TAILSCALE_HEADLESS=0  Both modes, macOS on Apple silicon only: when 1, run
+#                         tailscaled at boot instead of the Tailscale app, sign
+#                         in, and TURN OFF FILEVAULT (disk encryption). Needed
+#                         once; later runs detect the daemon. See README.md.
+#   MACOS_ALWAYS_ON=0     Both modes, macOS only: when 1, stop idle sleep and,
+#                         where supported, restart after a power cut.
 #   CLEAR_CACHE=0         Refresh only: brew bundle cleanup --force when 1.
 #   RERUN_INSTALL=0       Refresh only: when 1, re-run full bootstrap instead
 #                         of just brew bundle.
@@ -70,6 +78,10 @@ HERDR_PLUGIN_INSTALL=${HERDR_PLUGIN_INSTALL:-0}
 SYNC_CODING_TOOLS=${SYNC_CODING_TOOLS:-0}
 SYNC_CODING_TOOLS_DEST=${SYNC_CODING_TOOLS_DEST:-$HOME}
 APT_UPGRADE=${APT_UPGRADE:-0}
+TAILSCALE_HEADLESS=${TAILSCALE_HEADLESS:-0}
+MACOS_ALWAYS_ON=${MACOS_ALWAYS_ON:-0}
+# Read by the Brewfile; only prepare_tailscale_headless may set it.
+unset HOMEBREW_TAILSCALE_HEADLESS
 
 # Homebrew >= 6.0 upgrades `auto_updates true` casks on a plain `brew upgrade`
 # (and through `brew bundle`). Those apps ship their own updaters, and some need
@@ -81,7 +93,7 @@ APT_UPGRADE=${APT_UPGRADE:-0}
 export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1
 
 print_usage() {
-  sed -n '4,30p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
+  sed -n '4,32p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -300,6 +312,44 @@ run_brewfile_mas() {
   brew bundle --file="$DOTFILES_ROOT/mas.Brewfile"
 }
 
+# Decide between the Tailscale app and tailscaled before the Brewfile installs
+# either. A refusal drops the request for the whole run, so FileVault stays on.
+prepare_tailscale_headless() {
+  if [[ "$TAILSCALE_HEADLESS" != "1" ]]; then
+    return 0
+  fi
+  if [[ "$OSTYPE" != darwin* ]]; then
+    echo "TAILSCALE_HEADLESS=1 but not macOS; skipping"
+    return 0
+  fi
+  if ! bash "$DOTFILES_ROOT/scripts/install-tailscale.sh" --check; then
+    export TAILSCALE_HEADLESS=0
+    return 1
+  fi
+  export TAILSCALE_HEADLESS HOMEBREW_TAILSCALE_HEADLESS=1
+}
+
+# Only call sudo for values that need to change.
+apply_macos_always_on() {
+  if [[ "$MACOS_ALWAYS_ON" != "1" ]]; then
+    return 0
+  fi
+  if [[ "$OSTYPE" != darwin* ]]; then
+    echo "MACOS_ALWAYS_ON=1 but not macOS; skipping"
+    return 0
+  fi
+  if pmset -g custom | awk '$1 == "sleep" && $2 != "0" { on = 1 } END { exit !on }'; then
+    echo "turning off idle sleep"
+    sudo pmset -a sleep 0 || return 1
+  fi
+  if ! pmset -g cap | grep -qw autorestart; then
+    echo "this Mac cannot restart by itself after a power cut; skipping autorestart"
+  elif ! pmset -g custom | awk '$1 == "autorestart" && $2 == "1" { on = 1 } END { exit !on }'; then
+    echo "turning on restart after a power cut"
+    sudo pmset -a autorestart 1 || return 1
+  fi
+}
+
 run_brewfile_if_enabled() {
   if [[ "$OSTYPE" == darwin* ]] || [ "$BREW_BUNDLE" = "1" ]; then
     run_brewfile
@@ -347,11 +397,13 @@ do_bootstrap() {
   ensure_profile_file
   ensure_homebrew
   disable_brew_analytics
+  run_step "TAILSCALE_HEADLESS check" prepare_tailscale_headless
   run_step "brew bundle" run_brewfile_if_enabled
   run_step "brew bundle (mas)" run_brewfile_mas
   copy_home_config
   ensure_dotfiles_shell_extras_source
-  run_install_scripts
+  run_step "MACOS_ALWAYS_ON" apply_macos_always_on
+  run_step "install scripts" run_install_scripts
   run_step "sync-coding-tools.sh" sync_coding_tools
 
   if (( ${#REFRESH_FAILURES[@]} )); then
@@ -368,6 +420,8 @@ do_refresh() {
   if [[ "$RERUN_INSTALL" == "1" ]]; then
     do_bootstrap
   else
+    run_step "TAILSCALE_HEADLESS check" prepare_tailscale_headless
+    run_step "MACOS_ALWAYS_ON" apply_macos_always_on
     if [[ "$REFRESH_BREWFILE" == "1" ]]; then
       run_step "brew bundle" run_brewfile
     fi
