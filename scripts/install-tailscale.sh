@@ -233,7 +233,10 @@ sign_in() {
     say "signed in. Still to do by hand:"
     echo "  - Tailscale admin console: disable key expiry for this Mac, or it drops off later"
     echo "  - Tailscale admin console: remove this Mac's old entry, if it had one; its IP may have changed"
-    echo "  - System Settings > General > Sharing: turn on Remote Login or Screen Sharing to use this Mac remotely"
+    if ! "$(dirname "$0")/remote-login.sh" status >/dev/null 2>&1; then
+      echo "  - To reach this Mac over SSH, run: $(dirname "$0")/remote-login.sh on"
+    fi
+    echo "  - System Settings > General > Sharing: turn on Screen Sharing to use this Mac's screen remotely"
     state=$(settled_state)
   fi
   case "$state" in

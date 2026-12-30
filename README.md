@@ -83,6 +83,26 @@ Then turn FileVault back on in System Settings > Privacy & Security.
 restarts it after a power cut. To undo it, run `sudo pmset -a sleep 1` and
 `sudo pmset -a autorestart 0`.
 
+### SSH access
+
+`scripts/remote-login.sh` turns macOS's own SSH server (Remote Login) on or off.
+You run it by hand; `make install` and `make refresh` never touch SSH.
+
+```sh
+scripts/remote-login.sh on
+scripts/remote-login.sh status   # exits 0 only if SSH is on and survives a reboot
+scripts/remote-login.sh off      # inside an SSH session, add --force
+```
+
+`on` and `off` need a terminal, because they ask for your password.
+
+- SSH listens on every network the Mac joins, not only Tailscale, and accepts
+  account passwords by default. Use a strong one.
+- With FileVault on, SSH is unreachable after a cold boot until someone unlocks
+  the disk.
+
+Linux is not supported yet: the script says so and changes nothing.
+
 ## Makefile
 
 Common tasks are wrapped in a `Makefile`. List all targets with:
