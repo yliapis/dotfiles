@@ -142,9 +142,11 @@ Do not add a snap when the user asked for Homebrew.
 Linux Tailscale is `scripts/install-tailscale.sh`, which runs
 https://tailscale.com/install.sh (apt on Ubuntu). macOS uses
 `cask "tailscale-app"`, or `brew "tailscale"` on a Mac set up with
-`TAILSCALE_HEADLESS=1`, which runs `tailscaled` at boot and turns off
-FileVault. Keep both lines inside their Brewfile `if` block, and do not
-add `brew "tailscale"` anywhere else. The README section "Unattended Mac"
+`TAILSCALE_HEADLESS=1`, which uninstalls the app, runs `tailscaled` at
+boot and turns off FileVault. That `if` block also reads an installed
+`tailscale` formula as a headless marker, so the cask stays off while
+the switch is unfinished. Keep all three conditions and both lines
+inside the block, and do not add `brew "tailscale"` anywhere else. The README section "Unattended Mac"
 covers its limits, `MACOS_ALWAYS_ON=1`, and how to undo both.
 
 Linux llama.cpp is `scripts/install-llama.cpp.sh`, which runs

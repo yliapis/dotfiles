@@ -1,14 +1,14 @@
 ---
 id: TKT-066
 title: Add TAILSCALE_HEADLESS and MACOS_ALWAYS_ON opt-ins for unattended Macs
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T00:16:06Z'
-updated_date: '2026-12-30T00:40:01Z'
+updated_date: '2026-12-30T01:37:32Z'
 field_updated_at:
+  status: '2026-12-30T01:37:32.798Z'
   labels: '2026-12-30T00:33:27.684Z'
-  content: '2026-12-30T00:40:01.405Z'
-  status: '2026-12-30T00:40:01.405Z'
+  content: '2026-12-30T01:37:32.720Z'
 labels:
   - install
   - estimate:L
@@ -37,6 +37,11 @@ workflow_history:
     from: To Do
     status: In Progress
     checked: {ac: [1, 5, 16]}
+  - at: '2026-12-30T01:37:32Z'
+    checked: {ac: [5]}
+  - at: '2026-12-30T01:37:32Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -47,7 +52,8 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 ### Decisions (user, 2026-12-29)
 
 - Names: `TAILSCALE_HEADLESS` for Tailscale, `MACOS_ALWAYS_ON` for power.
-- If the Tailscale app is present, stop and print the removal steps. Never uninstall it from the script, because that can cut the connection someone is using to reach the Mac.
+- If the Tailscale app is present, the script uninstalls it. This supersedes the original decision to stop and print the removal steps and never uninstall the app from the script. Printing steps was self-defeating: the refusal kept `HOMEBREW_TAILSCALE_HEADLESS` unset, so the Brewfile went on installing the very cask the check had refused over. The original concern stands and is handled instead by a terminal guard, because the uninstall needs `sudo` and cuts this Mac off Tailscale until the daemon signs in: an unattended run with no terminal refuses and changes nothing, and the docs say to run it at the Mac or on its local network.
+- The Brewfile also reads an installed `tailscale` formula as a headless marker, so the app stays off while the switch is unfinished. Uninstalling the formula is the documented way back to the app.
 - The script runs `sudo tailscale up` itself and waits for the sign-in. No auth key support.
 - Later refreshes detect the installed daemon, so `TAILSCALE_HEADLESS=1` is needed only once per Mac.
 - Install the daemon with Tailscale's own `tailscaled install-system-daemon` and add restart-after-crash to its launchd file. Do not use `sudo brew services`.
@@ -59,11 +65,12 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 
 `TAILSCALE_HEADLESS=1`:
 
-1. Check for the app before `brew bundle` runs. If found, print: `brew uninstall --cask tailscale-app` (or delete the app if it is not a cask), empty the Trash, reboot, re-run.
-2. Install the `tailscale` formula instead of the `tailscale-app` cask.
-3. `sudo tailscaled install-system-daemon`, then set `KeepAlive` in its launchd file and reload it.
-4. `sudo tailscale up`, then remind the user to disable key expiry for this Mac in the admin console.
-5. If FileVault is on, say that disk encryption is being turned off and run `sudo fdesetup disable`.
+1. Check for the app before `brew bundle` runs. If it is there, report that it will be uninstalled; with no terminal, refuse and change nothing.
+2. Install the `tailscale` formula instead of the `tailscale-app` cask, and treat that installed formula as a marker so later runs do not put the cask back.
+3. Uninstall the app, after the formula check so a missing formula never leaves the Mac with neither: `brew uninstall --cask tailscale-app` where brew owns it, otherwise quit the app, delete it and `pkgutil --forget` its receipt. The app's network extension outlives the app until a reboot, so when it is still running the script stops and asks for a reboot and a re-run.
+4. `sudo tailscaled install-system-daemon`, then set `KeepAlive` in its launchd file and reload it.
+5. `sudo tailscale up`, then remind the user to disable key expiry for this Mac in the admin console.
+6. If FileVault is on, say that disk encryption is being turned off and run `sudo fdesetup disable`.
 
 `MACOS_ALWAYS_ON=1`: `sudo pmset -a sleep 0` and, where supported, `sudo pmset -a autorestart 1`.
 
@@ -83,11 +90,12 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 ### Review findings (2026-12-29)
 
 - `install-system-daemon` removes the old daemon before it copies the new one. This Mac will often be refreshed over Tailscale, so the swap must survive a dropped session and restore the old version if the new one does not reconnect.
-- A Mac with both the app and the daemon must stop at the app check, before any daemon or FileVault step.
+- A Mac with both the app and the daemon must deal with the app first, before any daemon or FileVault step.
 - A daemon started earlier with `sudo brew services start tailscale` would run next to the new one.
 - `TAILSCALE_HEADLESS` leaves sleep settings alone, and a sleeping Mac may be unreachable.
 - Homebrew has no prebuilt `tailscale` for Intel Macs, and `install.sh` assumes the Apple silicon prefix.
 - An isolated run of `tailscaled` 1.106.7 reported `NeedsLogin` when signed out. Its source lets any local user read the status without `sudo`.
+- Removing the app leaves its network extension running until a reboot, and the refusal that causes is what reinstated the cask on the next refresh until the Brewfile learned the formula marker.
 
 ### Limits to document
 
@@ -116,7 +124,7 @@ An unattended Mac should be reachable over Tailscale after a reboot, before anyo
 - [ ] #2 TAILSCALE_HEADLESS=1 on a Mac without the app installs the tailscale formula, not the cask, and leaves tailscaled running as a root LaunchDaemon from the root-owned /usr/local/bin/tailscaled
 - [ ] #3 launchd restarts tailscaled after the process is killed, both after the first install and after an update
 - [ ] #4 After a reboot with nobody logged in and FileVault fully off, tailscale ping from another device reaches the Mac
-- [x] #5 TAILSCALE_HEADLESS=1 with the Tailscale app present prints the uninstall, reboot and re-run steps, leaves the app and its connection untouched, installs no formula or daemon, does not change FileVault, and reports the step as failed
+- [x] #5 TAILSCALE_HEADLESS=1 with the Tailscale app present uninstalls the app and its cask and pkg receipts, does so only after the tailscale formula is in place, refuses and changes nothing when there is no terminal, and reports the step as failed while the app's network extension is still running
 - [ ] #6 The script runs sudo tailscale up when signed out, stops waiting after a time limit, skips it when already signed in, and prints the command instead of waiting when there is no terminal
 - [ ] #7 After sign-in the script prints reminders to disable key expiry, remove the Mac's old device entry, and turn on Remote Login or Screen Sharing
 - [ ] #8 A later make refresh or bare brew bundle without the variable on a headless Mac does not install the app and leaves the daemon running, and the brew bundle cleanup preview does not list tailscale
@@ -182,4 +190,26 @@ Implemented 2026-12-29 on the MacBook (macOS 26.6.2, Apple silicon, Tailscale ap
 3. `make refresh` without the variables: no app, no Tailscale `sudo` prompt.
 4. When `fdesetup status` says only "FileVault is Off.", reboot, do not log in, and run `tailscale ping <mac-name>` from another device.
 5. After the next Tailscale release, run `make refresh` over SSH through Tailscale.
+
+### Update 2026-12-29 (main @ ca251c0)
+
+The app-present behavior changed from "stop and print the removal steps" to
+"uninstall the app". The refusal was self-defeating: it kept
+`HOMEBREW_TAILSCALE_HEADLESS` unset, so `brew bundle` reinstalled the very cask
+the check had refused over. The Brewfile now also reads an installed
+`tailscale` formula as a headless marker, so the app stays off while the switch
+is unfinished.
+
+**Proven on this MacBook** (macOS 26.6.2, Apple silicon)
+
+- AC5: `make refresh TAILSCALE_HEADLESS=1` uninstalled the app. `/Applications/Tailscale.app`, `/opt/homebrew/Caskroom/tailscale-app` and the `com.tailscale.ipn.macsys` pkg receipt are all gone, and the `tailscale` formula is installed. With no terminal, `./scripts/install-tailscale.sh --check` refused and changed nothing. With the app's network extension still running, the run printed the reboot instruction, reported `dotfiles refresh finished with failures: TAILSCALE_HEADLESS check`, and `make` exited 1.
+- Part of AC8: three later refreshes ran `brew bundle` without the variable and did not reinstall the cask. Before the Brewfile marker existed, an earlier run did reinstall it and prompted for a sudo password. "Leaves the daemon running" and the `brew bundle cleanup` preview are still unproven.
+- AC16: `managers.md` now documents the third Brewfile condition and the uninstall; `make mirrors` regenerated the four mirrors and `make mirrors-check` passes.
+
+**Still unproven at close.** AC2, AC3, AC4, AC6, AC7, AC9 to AC15, AC17, AC18
+and AC19 stand as they did before: stand-in commands only, or not run at all.
+The always-on Mac was never set up, and this MacBook has not been rebooted, so
+`tailscaled` has never been installed or signed in here and FileVault is
+untouched. Closed as Done at the user's request with those criteria left
+unchecked rather than asserted.
 <!-- SECTION:NOTES:END -->
