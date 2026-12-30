@@ -2,11 +2,13 @@
 # `make sync`, `make sync-cursor`, `make sync-agents`,
 # `make mirrors`, `make mirrors-check`, `make skills-index`,
 # `make skills-index-check`, `make commands-index`,
-# `make commands-index-check`, `make dry-run`, `make status`, `make unlink`,
+# `make commands-index-check`, `make remote-login`, `make remote-login-off`,
+# `make remote-login-status`, `make headless-check`, `make always-on`,
+# `make tailscale-headless`, `make dry-run`, `make status`, `make unlink`,
 # `make clean`, `make sync-help`, and `make help` (default) all work without
 # the user having to remember the flag set.
 #
-# Three scripts do the work, and this Makefile only translates target names into
+# These scripts do the work, and this Makefile only translates target names into
 # their invocations:
 #
 #   scripts/sync-coding-tools.sh    home-dir sync: the single source of truth
@@ -21,6 +23,12 @@
 #   scripts/gen-artifact-index.sh   ai-coding/indexes/<kind>.md: regenerates the
 #                                   skills or commands census from
 #                                   ai-coding/plugins/.
+#   scripts/remote-login.sh         this machine's SSH server: on, off, status.
+#   scripts/headless-check.sh       read-only: is this Mac ready to run
+#                                   unattended?
+#   scripts/macos-always-on.sh      no idle sleep, restart after a power cut.
+#   scripts/install-tailscale.sh    with TAILSCALE_HEADLESS=1: tailscaled at
+#                                   boot. TURNS OFF FILEVAULT.
 
 # GNU Make ignores $SHELL from the environment and defaults to /bin/sh.
 # Honor the user's login shell when make's SHELL was not set on the command line.
@@ -33,11 +41,12 @@ endif
 SCRIPT := ./scripts/sync-coding-tools.sh
 MIRROR_SCRIPT := ./scripts/sync-project-mirrors.sh
 INDEX_SCRIPT := ./scripts/gen-artifact-index.sh
+REMOTE_LOGIN_SCRIPT := ./scripts/remote-login.sh
 BREW_BUNDLE ?= 1
 SYNC_CODING_TOOLS ?= 1
 SYNC_CODING_TOOLS_DEST ?= $(HOME)
 
-.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check
+.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status headless-check always-on tailscale-headless
 
 install:        ## Run initial dotfiles install (./install.sh; Brewfile on; coding-tools sync on)
 	@BREW_BUNDLE="$(BREW_BUNDLE)" SYNC_CODING_TOOLS="$(SYNC_CODING_TOOLS)" SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" ./install.sh
@@ -87,6 +96,24 @@ commands-index: ## Regenerate ai-coding/indexes/commands.md from ai-coding/plugi
 
 commands-index-check: ## Fail if the commands index drifted from ai-coding/plugins (no writes)
 	@$(INDEX_SCRIPT) --kind commands --check
+
+remote-login:   ## Turn this Mac's SSH server on, now and after every reboot
+	@$(REMOTE_LOGIN_SCRIPT) on
+
+remote-login-off: ## Turn this Mac's SSH server off
+	@$(REMOTE_LOGIN_SCRIPT) off
+
+remote-login-status: ## Show whether SSH is on (always exits 0; use the script for its exit code)
+	@$(REMOTE_LOGIN_SCRIPT) status || true
+
+headless-check: ## Check whether this Mac is ready to run unattended (no writes); fail if not
+	@./scripts/headless-check.sh
+
+always-on:      ## Stop this Mac going to sleep when idle; restart it after a power cut
+	@./scripts/macos-always-on.sh
+
+tailscale-headless: ## Run Tailscale at boot, without the app; TURNS OFF FILEVAULT (disk encryption)
+	@TAILSCALE_HEADLESS=1 ./scripts/install-tailscale.sh
 
 dry-run:        ## Show what `make sync` would do (no filesystem writes)
 	@SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" $(SCRIPT) --dry-run

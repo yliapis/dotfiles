@@ -40,6 +40,19 @@ make install TAILSCALE_HEADLESS=1 MACOS_ALWAYS_ON=1
 make refresh TAILSCALE_HEADLESS=1 MACOS_ALWAYS_ON=1
 ```
 
+Each step also has its own target, for when you do not need a full refresh:
+
+```sh
+make tailscale-headless   # TAILSCALE_HEADLESS=1 alone; TURNS OFF FILEVAULT
+make always-on            # MACOS_ALWAYS_ON=1 alone
+make remote-login         # SSH, see below
+make headless-check       # read-only: is this Mac ready to leave alone?
+```
+
+`make tailscale-headless` needs the `tailscale` formula. If it is missing, the
+script changes nothing and prints the refresh command that installs it.
+`make headless-check` names a fix for each problem and fails if there are any.
+
 **`TAILSCALE_HEADLESS=1` turns off FileVault (disk encryption).** Anyone who
 takes the Mac can then read its disk. With FileVault on, the Mac is unreachable
 after a power cut until someone unlocks it in person.
@@ -89,12 +102,16 @@ restarts it after a power cut. To undo it, run `sudo pmset -a sleep 1` and
 You run it by hand; `make install` and `make refresh` never touch SSH.
 
 ```sh
-scripts/remote-login.sh on
-scripts/remote-login.sh status   # exits 0 only if SSH is on and survives a reboot
-scripts/remote-login.sh off      # inside an SSH session, add --force
+make remote-login          # on, now and after every reboot
+make remote-login-status
+make remote-login-off
 ```
 
-`on` and `off` need a terminal, because they ask for your password.
+Turning it on or off needs a terminal, because it asks for your password.
+Inside an SSH session, `make remote-login-off` refuses; run
+`scripts/remote-login.sh off --force` to do it anyway. In scripts, use
+`scripts/remote-login.sh status`, which exits 0 only if SSH is on and survives a
+reboot.
 
 - SSH listens on every network the Mac joins, not only Tailscale, and accepts
   account passwords by default. Use a strong one.

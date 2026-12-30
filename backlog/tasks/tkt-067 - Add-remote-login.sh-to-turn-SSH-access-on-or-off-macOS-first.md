@@ -4,10 +4,10 @@ title: Add remote-login.sh to turn SSH access on or off, macOS first
 status: In Progress
 assignee: []
 created_date: '2026-12-30T14:31:27Z'
-updated_date: '2026-12-30T14:39:36Z'
+updated_date: '2026-12-30T14:41:21Z'
 field_updated_at:
   status: '2026-12-30T14:35:54.844Z'
-  content: '2026-12-30T14:39:36.430Z'
+  content: '2026-12-30T14:41:21.144Z'
 labels:
   - scripts
   - macos
@@ -21,6 +21,7 @@ modified_files:
   - scripts/remote-login.sh
   - scripts/install-tailscale.sh
   - README.md
+  - Makefile
 priority: medium
 type: feat
 ordinal: 64000
@@ -150,4 +151,8 @@ Criteria 1 to 4 have only stub evidence, or none for 4. They need `sudo` on a re
 1. `scripts/remote-login.sh on`, then `status`, then `on` again. The second `on` must not ask for a password.
 2. Reboot, do not log in, and SSH in from another device.
 3. At the Mac: `scripts/remote-login.sh off`, then `status`, then `off` again.
+
+### Make targets (user request, 2026-12-30)
+
+`make remote-login` turns SSH on, `make remote-login-off` turns it off, and `make remote-login-status` shows the state. The status target always exits 0, so that "SSH is off" does not look like a make error; use the script for its exit code. There is no force target: inside an SSH session the refusal prints the script command instead. All three passed with stubbed system commands under zsh and `/bin/sh`.
 <!-- SECTION:NOTES:END -->

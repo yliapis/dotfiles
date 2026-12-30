@@ -330,7 +330,6 @@ prepare_tailscale_headless() {
   export TAILSCALE_HEADLESS HOMEBREW_TAILSCALE_HEADLESS=1
 }
 
-# Only call sudo for values that need to change.
 apply_macos_always_on() {
   if [[ "$MACOS_ALWAYS_ON" != "1" ]]; then
     return 0
@@ -339,16 +338,7 @@ apply_macos_always_on() {
     echo "MACOS_ALWAYS_ON=1 but not macOS; skipping"
     return 0
   fi
-  if pmset -g custom | awk '$1 == "sleep" && $2 != "0" { on = 1 } END { exit !on }'; then
-    echo "turning off idle sleep"
-    sudo pmset -a sleep 0 || return 1
-  fi
-  if ! pmset -g cap | grep -qw autorestart; then
-    echo "this Mac cannot restart by itself after a power cut; skipping autorestart"
-  elif ! pmset -g custom | awk '$1 == "autorestart" && $2 == "1" { on = 1 } END { exit !on }'; then
-    echo "turning on restart after a power cut"
-    sudo pmset -a autorestart 1 || return 1
-  fi
+  bash "$DOTFILES_ROOT/scripts/macos-always-on.sh"
 }
 
 run_brewfile_if_enabled() {
