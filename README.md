@@ -179,6 +179,50 @@ devices, add this Mac's Tailscale IP as a nameserver in the admin console.
 - With FileVault on, it does not start after a cold boot until someone unlocks
   the disk.
 
+### Glances
+
+`scripts/glances-web.sh` serves [Glances](https://github.com/nicolargo/glances),
+a system monitor, as a web page on your home network. It starts at boot, before
+anyone logs in. You run it by hand; `make install` and `make refresh` never
+start it.
+
+On a new Mac, after `make install`:
+
+```sh
+make glances-web-password     # choose the web password
+make glances-web              # install or update; starts at boot
+```
+
+Then open `http://<name>.local/glances` from another device and log in as
+`glances`. The other targets:
+
+```sh
+make glances-web-status
+make glances-web-restart      # after an upgrade of glances
+make glances-web-uninstall    # keeps the password hash
+```
+
+Installing needs a terminal, because it asks for your password. Run
+`make glances-web` again after you change the web password, the Mac's name, or a
+setting. The settings are at the top of the script:
+
+| Setting | Purpose |
+| --- | --- |
+| `PORT` | `80`, so the address needs no port number |
+| `URL_PREFIX` | `/glances`; the rest of the site returns 404 |
+| `EXTRA_HOSTS` | Other names or IPs to answer to, such as a Tailscale name |
+| `KEEP_AWAKE` | `1` stops idle sleep on AC power; `make always-on` does this for the whole Mac |
+
+- Glances runs as your user, not root.
+- The password hash and the generated config stay in
+  `~/Library/Application Support/glances-web/`, outside this repo.
+- The page uses HTTP, so your home network carries the password unencrypted. Do
+  not reuse a password from anywhere else.
+- It refuses any name it does not know, including the Mac's IP address and
+  Tailscale name.
+- With FileVault on, it does not start after a cold boot until someone unlocks
+  the disk.
+
 ## Makefile
 
 Common tasks are wrapped in a `Makefile`. List all targets with:

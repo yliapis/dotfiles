@@ -4,8 +4,11 @@
 # `make skills-index-check`, `make commands-index`,
 # `make commands-index-check`, `make remote-login`, `make remote-login-off`,
 # `make remote-login-status`, `make local-dns`, `make pi-hole`,
-# `make pi-hole-status`, `make pi-hole-uninstall`, `make headless-check`,
-# `make always-on`, `make tailscale-headless`, `make dry-run`, `make status`,
+# `make pi-hole-status`, `make pi-hole-uninstall`, `make glances-web`,
+# `make glances-web-password`, `make glances-web-status`,
+# `make glances-web-restart`, `make glances-web-uninstall`,
+# `make headless-check`, `make always-on`, `make tailscale-headless`,
+# `make dry-run`, `make status`,
 # `make unlink`, `make clean`, `make sync-help`, and `make help` (default) all
 # work without the user having to remember the flag set.
 #
@@ -27,6 +30,9 @@
 #   scripts/remote-login.sh         this machine's SSH server: on, off, status.
 #   scripts/local-dns.sh            this Mac's name.local: set, revert, show.
 #   scripts/pi-hole.sh              Pi-hole in a small VM: install, status,
+#                                   uninstall.
+#   scripts/glances-web.sh          Glances system monitor as a web page:
+#                                   password, install, status, restart,
 #                                   uninstall.
 #   scripts/headless-check.sh       read-only: is this Mac ready to run
 #                                   unattended?
@@ -50,7 +56,7 @@ BREW_BUNDLE ?= 1
 SYNC_CODING_TOOLS ?= 1
 SYNC_CODING_TOOLS_DEST ?= $(HOME)
 
-.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns pi-hole pi-hole-status pi-hole-uninstall headless-check always-on tailscale-headless
+.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns pi-hole pi-hole-status pi-hole-uninstall glances-web glances-web-password glances-web-status glances-web-restart glances-web-uninstall headless-check always-on tailscale-headless
 
 install:        ## Run initial dotfiles install (./install.sh; Brewfile on; coding-tools sync on)
 	@BREW_BUNDLE="$(BREW_BUNDLE)" SYNC_CODING_TOOLS="$(SYNC_CODING_TOOLS)" SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" ./install.sh
@@ -62,7 +68,7 @@ help:  ## Print Makefile targets (GNU Make owns make -h / make --help; use make 
 	@printf 'Usage: make [TARGET]\n'
 	@printf '(make -h and make --help are handled by GNU Make itself; use make sync-help for the sync script only.)\n\nTargets:\n'
 	@awk 'BEGIN {FS = ":.*## "} \
-	      /^[a-zA-Z][a-zA-Z0-9_-]*:.*## / {printf "  %-20s %s\n", $$1, $$2}' \
+	      /^[a-zA-Z][a-zA-Z0-9_-]*:.*## / {printf "  %-21s %s\n", $$1, $$2}' \
 	      $(MAKEFILE_LIST) | LC_ALL=C sort
 
 sync-help:      ## Print sync script usage (same as ./scripts/sync-coding-tools.sh -h / --help)
@@ -124,6 +130,21 @@ pi-hole-status: ## Show whether Pi-hole answers DNS (always exits 0; use the scr
 
 pi-hole-uninstall: ## Back up Pi-hole's settings, then delete it
 	@./scripts/pi-hole.sh uninstall
+
+glances-web:    ## Serve Glances (system monitor) at name.local/glances, started at boot
+	@./scripts/glances-web.sh install
+
+glances-web-password: ## Set or change the Glances web password; run make glances-web afterwards
+	@./scripts/glances-web.sh password
+
+glances-web-status: ## Show whether the Glances page works (always exits 0; use the script for its exit code)
+	@./scripts/glances-web.sh status || true
+
+glances-web-restart: ## Restart Glances, for example after an upgrade
+	@./scripts/glances-web.sh restart
+
+glances-web-uninstall: ## Stop serving Glances; keeps the password hash
+	@./scripts/glances-web.sh uninstall
 
 headless-check: ## Check whether this Mac is ready to run unattended (no writes); fail if not
 	@./scripts/headless-check.sh
