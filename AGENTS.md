@@ -4,7 +4,7 @@
 
 Dotfiles + AI-coding tooling repo. Shell scripts install dotfiles and mirror
 `ai-coding/` commands, skills, and agents into the Cursor, Claude, OpenCode,
-and `.agents` home locations.
+`.agents`, and pi home locations.
 
 Cloud agent setup lives in `ai-coding/hooks/`. Both wired-up providers run the
 provider-agnostic `ai-coding/hooks/cloud-agent-bootstrap.sh` at VM boot to
@@ -29,12 +29,14 @@ with `make mirrors` / `make skills-index` / `make commands-index` (a clean
 `git status` afterward means no drift); run the actual product with
 `make sync` (or `make dry-run` / `make status` first), which mirrors
 commands/skills/agents into the Cursor, Claude, and OpenCode home dirs, and
-skills plus the Codex plugin marketplace into the `.agents` home dir
+skills plus the Codex plugin marketplace into the `.agents` home dir, and
+commands into the pi home dir as prompt templates
 (`SYNC_CODING_TOOLS_DEST`, default `$HOME`; or per-tool
 `SYNC_CODING_TOOLS_CURSOR_HOME`, `SYNC_CODING_TOOLS_CLAUDE_HOME`,
-`SYNC_CODING_TOOLS_OPENCODE_HOME`, `SYNC_CODING_TOOLS_AGENTS_HOME`;
+`SYNC_CODING_TOOLS_OPENCODE_HOME`, `SYNC_CODING_TOOLS_AGENTS_HOME`,
+`SYNC_CODING_TOOLS_PI_HOME`;
 defaults `$DEST/.cursor`, `$DEST/.claude`, `$DEST/.config/opencode`,
-`$DEST/.agents`) and
+`$DEST/.agents`, `$DEST/.pi/agent`) and
 appends an audit line to `~/.cache/dotfiles/sync.log`.
 
 ## Backlog.md ticket set
@@ -67,6 +69,14 @@ without a plugin install. Plugin packaging is per-plugin
 `.agents/plugins/marketplace.json`. `make sync-agents` copies that catalog
 to `~/.agents/plugins/marketplaces/yliapis-dotfiles`. There is no root
 `.codex-plugin/` folder.
+
+`.pi/prompts/` holds the commands as pi prompt templates. pi reads skills from
+`.agents/skills` and has no subagents, so it gets no other mirror. pi drops the
+text after a command name when the template has no argument placeholder, so the
+generator appends a `$ARGUMENTS` section to commands that lack one; these are
+the only mirror entries not byte-identical to their source. `make sync` copies
+`.pi/prompts/` (not the plugin sources) to `~/.pi/agent/prompts`, so run
+`make mirrors` first.
 
 ```sh
 make mirrors        # regenerate, pruning entries whose source is gone
