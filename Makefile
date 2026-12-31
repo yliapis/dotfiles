@@ -1,5 +1,5 @@
 # Makefile — thin convenience wrapper so `make install`, `make refresh`,
-# `make sync`, `make sync-cursor`, `make sync-agents`,
+# `make sync`, `make sync-cursor`, `make sync-agents`, `make sync-pi`,
 # `make mirrors`, `make mirrors-check`, `make skills-index`,
 # `make skills-index-check`, `make commands-index`,
 # `make commands-index-check`, `make remote-login`, `make remote-login-off`,
@@ -18,8 +18,8 @@
 #                                   there is no make wrapper for it.
 #   scripts/sync-project-mirrors.sh repo-root project mirrors: regenerates
 #                                   {.cursor,.claude,.opencode}/{commands,
-#                                   skills,agents} and .agents/skills from
-#                                   ai-coding/plugins/.
+#                                   skills,agents}, .agents/skills, and
+#                                   .pi/prompts from ai-coding/plugins/.
 #   scripts/gen-artifact-index.sh   ai-coding/indexes/<kind>.md: regenerates the
 #                                   skills or commands census from
 #                                   ai-coding/plugins/.
@@ -46,7 +46,7 @@ BREW_BUNDLE ?= 1
 SYNC_CODING_TOOLS ?= 1
 SYNC_CODING_TOOLS_DEST ?= $(HOME)
 
-.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status headless-check always-on tailscale-headless
+.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status headless-check always-on tailscale-headless
 
 install:        ## Run initial dotfiles install (./install.sh; Brewfile on; coding-tools sync on)
 	@BREW_BUNDLE="$(BREW_BUNDLE)" SYNC_CODING_TOOLS="$(SYNC_CODING_TOOLS)" SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" ./install.sh
@@ -78,6 +78,9 @@ sync-opencode:  ## Copy-sync only OpenCode targets
 
 sync-agents:    ## Copy-sync .agents skills and the Codex plugin marketplace
 	@SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" $(SCRIPT) --targets agents
+
+sync-pi:        ## Copy-sync only pi prompt templates (pi skills come from sync-agents)
+	@SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" $(SCRIPT) --targets pi
 
 mirrors:        ## Regenerate the repo-root project mirrors from ai-coding/plugins
 	@$(MIRROR_SCRIPT)

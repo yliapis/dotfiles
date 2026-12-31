@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sync-project-mirrors.sh — regenerate the repo-root project mirrors that
-# Cursor, Claude Code, OpenCode, and the cross-platform .agents tree
+# Cursor, Claude Code, OpenCode, pi, and the cross-platform .agents tree
 # read when this repository is the workspace.
 #
 # Sources (the only place a maintainer edits):
@@ -12,7 +12,14 @@
 # Mirrors (generated, never edited by hand):
 #   {.cursor,.claude,.opencode}/{commands,skills,agents}
 #   .agents/skills
+#   .pi/prompts
 #   .claude/hooks
+#
+# pi calls slash commands prompt templates and reads its skills from
+# .agents/skills, so it gets .pi/prompts only. pi drops the text typed after a
+# command name unless the template has an argument placeholder, so a command
+# without one gets a trailing $ARGUMENTS section in its pi mirror. Those are
+# the only mirror entries that are not byte-identical to their source.
 #
 # Hooks are the one kind that is not plugin-scoped and not mirrored to all
 # tools. They come from a single flat directory, and only Claude Code
@@ -42,13 +49,14 @@ REPO_ROOT="$(dirname -- "$SCRIPT_DIR")"
 
 SRC_PLUGINS="$REPO_ROOT/ai-coding/plugins"
 SRC_HOOKS="$REPO_ROOT/ai-coding/hooks"
-TOOLS="cursor claude opencode agents"
+TOOLS="cursor claude opencode agents pi"
 KINDS="commands skills agents"
 # Kinds a given tool receives. Everything gets the plugin-scoped three unless
-# listed in SKILL_ONLY_TOOLS. Only Claude Code discovers hooks from its
+# listed in SKILL_ONLY_TOOLS or PROMPT_ONLY_TOOLS. Only Claude Code discovers hooks from its
 # config directory. RETIRED_TOOLS names former dest roots this script still
 # prunes (kind dirs only; never hand-written config).
 SKILL_ONLY_TOOLS="agents"
+PROMPT_ONLY_TOOLS="pi"
 HOOK_TOOLS="claude"
 RETIRED_TOOLS="codex"
 
@@ -61,10 +69,11 @@ usage() {
 Usage: $PROG [options]
 
 Regenerate the repo-root project mirrors from ai-coding/: the
-{.cursor,.claude,.opencode}/{commands,skills,agents} trees and .agents/skills
-from ai-coding/plugins/, and .claude/hooks from ai-coding/hooks/. Mirror entries are
-byte-identical copies of their source, never symlinks. Idempotent; a mirror
-already in sync is left untouched.
+{.cursor,.claude,.opencode}/{commands,skills,agents} trees, .agents/skills, and
+.pi/prompts from ai-coding/plugins/, and .claude/hooks from ai-coding/hooks/.
+Mirror entries are byte-identical copies of their source, never symlinks,
+except that .pi/prompts entries gain an arguments section when the command has
+no argument placeholder. Idempotent; a mirror already in sync is left untouched.
 
 Options:
       --check       Report drift and exit non-zero if any mirror differs from
@@ -135,19 +144,44 @@ kind_sources() {
           printf '%s\t%s\n' "$(basename -- "$path")" "$path"
         done
         ;;
+      prompts)
+        for path in "$TMP_RUN"/pi-prompts/*.md; do
+          [ -f "$path" ] || continue
+          printf '%s\t%s\n' "$(basename -- "$path")" "$path"
+        done
+        ;;
       *) die "unknown kind: $kind" ;;
     esac
   } | LC_ALL=C sort
 }
 
+# Renders every command as a pi prompt template under $TMP_RUN/pi-prompts.
+render_pi_prompts() {
+  local name path out
+  mkdir -p -- "$TMP_RUN/pi-prompts"
+  while IFS=$'\t' read -r name path; do
+    out="$TMP_RUN/pi-prompts/$name"
+    cp -- "$path" "$out"
+    # shellcheck disable=SC2016 # literal pi placeholders, not expansions
+    if ! grep -Eq '\$(ARGUMENTS|@|[0-9])|\$\{(ARGUMENTS|@|[0-9])' "$path"; then
+      printf '\n## Invocation Arguments\n\nText typed after the command name (empty when none was given):\n\n$ARGUMENTS\n' >>"$out"
+    fi
+  done < <(kind_sources commands)
+}
+
 relpath() { printf '%s\n' "${1#"$REPO_ROOT"/}"; }
 
-# Kinds mirrored for one tool: the plugin-scoped three, or skills only, plus
-# hooks for the tools that read them from their config directory.
+# Kinds mirrored for one tool: the plugin-scoped three, skills only, or pi
+# prompts only, plus hooks for the tools that read them from their config directory.
 tool_kinds() {
   case " $SKILL_ONLY_TOOLS " in
     *" $1 "*) printf 'skills' ;;
-    *) printf '%s' "$KINDS" ;;
+    *)
+      case " $PROMPT_ONLY_TOOLS " in
+        *" $1 "*) printf 'prompts' ;;
+        *) printf '%s' "$KINDS" ;;
+      esac
+      ;;
   esac
   case " $HOOK_TOOLS " in
     *" $1 "*) printf ' hooks' ;;
@@ -226,6 +260,7 @@ EOF
 # --- main -----------------------------------------------------------------
 
 check_collisions || exit 2
+render_pi_prompts
 
 created=0
 updated=0
