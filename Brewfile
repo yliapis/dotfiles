@@ -176,6 +176,8 @@ cask "grok-build-app"
 cask "devin-cli"
 cask "docker-desktop" if OS.mac?
 cask "utm" if OS.mac?
+# scripts/pi-hole.sh installs lima; listing it stops CLEAR_CACHE=1 removing it.
+brew "lima" if OS.mac? && Dir.exist?("#{Dir.home}/.lima/pihole")
 cask "crystalfetch" if OS.mac?
 cask "iterm2" if OS.mac?
 cask "warp" if OS.mac?

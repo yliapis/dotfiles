@@ -3,7 +3,8 @@
 # `make mirrors`, `make mirrors-check`, `make skills-index`,
 # `make skills-index-check`, `make commands-index`,
 # `make commands-index-check`, `make remote-login`, `make remote-login-off`,
-# `make remote-login-status`, `make local-dns`, `make headless-check`,
+# `make remote-login-status`, `make local-dns`, `make pi-hole`,
+# `make pi-hole-status`, `make pi-hole-uninstall`, `make headless-check`,
 # `make always-on`, `make tailscale-headless`, `make dry-run`, `make status`,
 # `make unlink`, `make clean`, `make sync-help`, and `make help` (default) all
 # work without the user having to remember the flag set.
@@ -25,6 +26,8 @@
 #                                   ai-coding/plugins/.
 #   scripts/remote-login.sh         this machine's SSH server: on, off, status.
 #   scripts/local-dns.sh            this Mac's name.local: set, revert, show.
+#   scripts/pi-hole.sh              Pi-hole in a small VM: install, status,
+#                                   uninstall.
 #   scripts/headless-check.sh       read-only: is this Mac ready to run
 #                                   unattended?
 #   scripts/macos-always-on.sh      no idle sleep, restart after a power cut.
@@ -47,7 +50,7 @@ BREW_BUNDLE ?= 1
 SYNC_CODING_TOOLS ?= 1
 SYNC_CODING_TOOLS_DEST ?= $(HOME)
 
-.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns headless-check always-on tailscale-headless
+.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns pi-hole pi-hole-status pi-hole-uninstall headless-check always-on tailscale-headless
 
 install:        ## Run initial dotfiles install (./install.sh; Brewfile on; coding-tools sync on)
 	@BREW_BUNDLE="$(BREW_BUNDLE)" SYNC_CODING_TOOLS="$(SYNC_CODING_TOOLS)" SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" ./install.sh
@@ -112,6 +115,15 @@ remote-login-status: ## Show whether SSH is on (always exits 0; use the script f
 
 local-dns:      ## Show this Mac's name.local; HOSTNAME=mybox sets it, REVERT=1 restores the original
 	@./scripts/local-dns.sh
+
+pi-hole:        ## Install or update Pi-hole (DNS ad blocker), started at boot; PIHOLE_BOOT=0 skips boot
+	@./scripts/pi-hole.sh install
+
+pi-hole-status: ## Show whether Pi-hole answers DNS (always exits 0; use the script for its exit code)
+	@./scripts/pi-hole.sh status || true
+
+pi-hole-uninstall: ## Back up Pi-hole's settings, then delete it
+	@./scripts/pi-hole.sh uninstall
 
 headless-check: ## Check whether this Mac is ready to run unattended (no writes); fail if not
 	@./scripts/headless-check.sh

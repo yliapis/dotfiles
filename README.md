@@ -144,6 +144,41 @@ it since.
 
 Linux is not supported yet: the script says so and changes nothing.
 
+### Pi-hole
+
+`scripts/pi-hole.sh` runs [Pi-hole](https://pi-hole.net), a DNS server that
+blocks ads, on this Mac. You run it by hand; `make install` and `make refresh`
+never start it.
+
+```sh
+make pi-hole                  # install or update; starts at boot
+make pi-hole PIHOLE_BOOT=0    # the same, but not at boot
+make pi-hole-status
+make pi-hole-uninstall        # saves a settings backup first
+```
+
+Pi-hole needs Linux, so its official container runs in a small
+[Lima](https://lima-vm.io) VM (2 CPUs, 1 GB of memory). The script installs Lima
+if it is missing. Starting at boot needs a terminal, because it asks for your
+password.
+
+DNS is on port 53 and the web page is at `http://<name>.local:8053/admin`. Set
+its password after the first install:
+
+```sh
+limactl shell pihole sudo docker exec -it pihole pihole setpassword
+```
+
+No device uses Pi-hole until you point its DNS at this Mac. For Tailscale
+devices, add this Mac's Tailscale IP as a nameserver in the admin console.
+
+- Every device that uses it loses name lookups while this Mac is off.
+- Pi-hole sees all devices as one client, because the VM hides their addresses.
+- It answers on IPv6 too. If this Mac has a public IPv6 address, make sure your
+  router blocks incoming connections.
+- With FileVault on, it does not start after a cold boot until someone unlocks
+  the disk.
+
 ## Makefile
 
 Common tasks are wrapped in a `Makefile`. List all targets with:
