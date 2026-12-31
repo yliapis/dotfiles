@@ -120,6 +120,30 @@ reboot.
 
 Linux is not supported yet: the script says so and changes nothing.
 
+### Local name
+
+`scripts/local-dns.sh` sets the `name.local` that other devices on the same
+network use to reach this Mac. You run it by hand; `make install` and
+`make refresh` never rename the Mac.
+
+```sh
+make local-dns HOSTNAME=mybox   # this Mac becomes mybox.local
+make local-dns REVERT=1         # restore the original name
+make local-dns                  # show the name; change nothing
+```
+
+Changing the name needs a terminal, because it asks for your password. The
+script stops if another device already answers to the new name. `REVERT=1`
+restores the name from before the first change, however many times you changed
+it since.
+
+- The old `.local` name stops working, so update SSH configs and bookmarks that
+  use it.
+- The name in your shell prompt and the name your router gives out are separate,
+  and the script does not set them.
+
+Linux is not supported yet: the script says so and changes nothing.
+
 ## Makefile
 
 Common tasks are wrapped in a `Makefile`. List all targets with:
