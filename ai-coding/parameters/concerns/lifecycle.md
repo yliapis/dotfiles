@@ -97,6 +97,10 @@ live:
   (default) | `--ff-only` | `--squash`.
 - `{commit_message}` (merge-commit-push) — squash commit message; required
   when `{merge_strategy}` is `--squash`.
+- `{auto_save_winner}` (meta-prompt) — save the clear winner of a fan-out to
+  `{save_path}`, next to the variant files. Default: `false`. Requires `{n} > 1`,
+  a resolvable `{save_path}`, and an `{update_mode}` that can write. Variants are
+  gated, then scored; an unbroken tie saves nothing.
 - `{include_push}` (merge-commit-push) — push after a successful merge.
   Default: `true`.
 - `{commit_scope}` (ticket-execute, relayed by

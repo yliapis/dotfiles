@@ -33,6 +33,8 @@ sources.
 | `{worktree}` | [`worktree_name`](concerns/isolation.md#worktree_name) | isolation |
 | `{n}` | [`candidate_count`](concerns/replication.md#candidate_count) | replication |
 | `{k}` | [`concurrency`](concerns/replication.md#concurrency) | replication |
+| `{focus_hints}` | artifact-specific | [composition](concerns/composition.md#artifact-specific) |
+| `{auto_save_winner}` | artifact-specific | [lifecycle](concerns/lifecycle.md#artifact-specific) |
 | `--interactive` / `-i` | [`interactive`](concerns/interaction.md#interactive) | interaction |
 
 ### [designer](../plugins/design-suite/commands/designer.md)

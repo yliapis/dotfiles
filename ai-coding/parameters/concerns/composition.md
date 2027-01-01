@@ -47,6 +47,10 @@ and style dimensions that bias drafting. This is the meta-programming concern
   no skill files — the traits bias language and checkability directly.
   Parsed from `{input}` as `style=` / `styles=` and stripped; propagated
   verbatim to spawned variant agents.
+- `{focus_hints}` (meta-prompt) — JSON array of angles, one per variant, so a
+  fan-out explores different directions instead of relying on sampling noise.
+  Length must equal `{n}`; variant *i* receives only entry *i*. Default: empty.
+  Parsed from `{input}` as `focus-hints=` and stripped.
 - `{pattern}` (agent-swarm) — preset shortcut: `sanity` | `diversity` |
   `consensus` | `synthesize` | `tournament`. Supplies defaults for
   `{num_agents}`, `{model_mix}`, and `{selection_modes}` from the Pattern

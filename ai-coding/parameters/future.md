@@ -12,14 +12,11 @@ Diversity and sampling ([models](concerns/models.md)):
 - `seed`, `temperature` — per-member sampling control, with an index-offset
   broadcast rule (`member[i].seed = seed + i - 1`) sketched in
   `generated/layered/cross-layer.md`.
-- `focus_hints` — per-candidate angle list distributed across members so
-  variants explore deliberately different directions instead of relying on
-  sampling noise.
 
 Selection and evaluation ([selection](concerns/selection.md)):
 
-- `selection_mode` for non-swarm fan-out (worktree-task and meta-prompt
-  currently hardcode manual-pick and no-pick respectively).
+- `selection_mode` for non-swarm fan-out (worktree-task hardcodes manual-pick;
+  meta-prompt has only the `auto_save_winner` toggle).
 - `ranker`, `compare_against` — judge configuration and a baseline to compare
   candidates against (refine-style runs).
 - `merge_count` — generalize today's hard "at most one branch merges" cap.

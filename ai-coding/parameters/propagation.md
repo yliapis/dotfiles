@@ -41,6 +41,8 @@ Everything below is grounded in today's artifacts. The full design space
 | `concurrency` | invocation-level pacing cap; maps across the agent-swarm → worktree-task dispatch edge (`parallel_agents` → `concurrency`) but members themselves have no inner concurrency knob |
 | `interactive` | broadcast (meta-prompt passes the same flag setting to variant agents) |
 | `styles` | broadcast (meta-prompt passes the same styles to variant agents) |
+| `focus_hints` | zip (meta-prompt fan-out): variant *i* receives a one-entry list holding entry *i* |
+| `auto_save_winner` | invocation-level, never forwarded: only the calling agent compares variants |
 | status / diff / verification / change summary | bubble: collected per member and rendered in the invocation's report |
 
 ## Worked example: agent-swarm dispatching worktree-task
