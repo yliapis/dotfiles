@@ -104,7 +104,10 @@ edits without a regenerate step is to install this repo as a plugin
 marketplace: `.cursor-plugin/marketplace.json`,
 `.claude-plugin/marketplace.json`, and `.agents/plugins/marketplace.json`
 point each plugin at `./ai-coding/plugins/<name>`, so a client reads the
-source tree with no mirror in between. Home-dir symlink sync remains available via
+source tree with no mirror in between. Leave `version` out of the Claude
+manifests (`.claude-plugin/`): a fixed version stops Claude Code from updating
+an installed plugin until the string changes, and without one each commit counts
+as an update. Home-dir symlink sync remains available via
 `./scripts/sync-coding-tools.sh --mode symlink` (same
 `SYNC_CODING_TOOLS_*_HOME` roots as copy mode) and re-introduces the same symlink risk
 at user scope, so confirm the client still lists the skills after running it.

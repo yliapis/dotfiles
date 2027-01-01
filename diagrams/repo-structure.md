@@ -31,6 +31,7 @@ flowchart TB
   mirrors -->|"make sync<br/>(.pi only)"| tools
   hooks -->|"make mirrors<br/>(.claude only)"| mirrors
   hooks -->|"runs at boot"| vm
+  mirrors -->|"cloned with<br/>the repo"| vm
 ```
 
 Arrows run from a source to the place it is copied, installed, or run. The label
@@ -42,6 +43,8 @@ is the command that does it. `make install` and `make refresh` also run
 - `.agents` gets skills only, and `.pi` gets commands only.
 - On the cloud VM, Cursor runs `ai-coding/hooks/` directly. Claude Code runs the
   copy in `.claude/hooks/`.
+- The cloud VM clones this repo, so the project mirrors are already there and no
+  sync runs at boot. Cloud agents on other repos do not get them.
 
 Not drawn:
 
