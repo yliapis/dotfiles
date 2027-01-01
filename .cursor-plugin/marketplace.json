@@ -36,6 +36,11 @@
       "description": "Minimal diffs, Conventional Commits, and safe merge/push workflows."
     },
     {
+      "name": "mermaid",
+      "source": "./ai-coding/plugins/mermaid",
+      "description": "Draw Mermaid diagrams of architectures, codebases, concepts, and business plans, and check that they render."
+    },
+    {
       "name": "orchestration",
       "source": "./ai-coding/plugins/orchestration",
       "description": "Parallel agent swarms and isolated git-worktree task execution."
