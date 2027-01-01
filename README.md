@@ -9,6 +9,8 @@ make refresh        # upgrade an existing installation, and also sync
 make help           # list all targets
 ```
 
+[`diagrams/repo-structure.md`](diagrams/repo-structure.md) shows the main parts of this repo and where each one goes.
+
 The header of `install.sh` lists the options. For example, `make refresh SYNC_CODING_TOOLS=0` skips the sync, and `INSTALL_PI=0` skips the [pi](https://pi.dev) coding agent.
 
 Rust is not installed by default. To install or update it with [rustup](https://rustup.rs), run `make refresh INSTALL_RUST=1`. To remove it, run `make refresh UNINSTALL_RUST=1`. This command deletes `~/.cargo` and `~/.rustup`, and also the programs that you installed with `cargo install`. If you set both options, Rust is removed.
