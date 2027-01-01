@@ -2,8 +2,8 @@
 # install.sh — bootstrap or refresh this dotfiles repo on the local machine.
 #
 # Usage:
-#   source install.sh                 # initial bootstrap (README entry point)
-#   ./install.sh                      # same, as a subprocess (make install)
+#   ./install.sh                      # initial bootstrap; do not source it
+#   make install                      # same, plus the Brewfile and coding-tools sync
 #   ./install.sh --refresh            # maintenance refresh (make refresh)
 #   BREW_BUNDLE=1 ./install.sh        # Linux: also run the Brewfile
 #   GUI_INSTALL=1 ./install.sh        # deprecated alias for BREW_BUNDLE=1
@@ -70,6 +70,12 @@
 #                         of just brew bundle.
 #   REFRESH_BREWFILE=1    Refresh only: run brew bundle unless RERUN_INSTALL=1.
 #   REFRESH_SCRIPTS=1     Refresh only: re-run scripts/install-*.sh when 1.
+
+# Sourced, `exit` would close the caller's shell and $0 would not be this file.
+if [[ "${ZSH_EVAL_CONTEXT:-}" == *:file* || ( -n "${BASH_VERSION:-}" && "${BASH_SOURCE[0]}" != "$0" ) ]]; then
+  echo "Error: install.sh must be executed, not sourced. Run ./install.sh" >&2
+  return 1
+fi
 
 DOTFILES_ROOT="$(cd "$(dirname "$0")" && pwd)"
 
@@ -175,7 +181,7 @@ copy_home_config() {
 }
 
 # Managed shell extras: single source line in ~/.zshrc / ~/.bashrc that points at
-# the shared entrypoint. The entrypoint dispatches to the per-shell extras file.
+# the shared entrypoint, which sets up tools for whichever shell is running it.
 ensure_dotfiles_shell_extras_source() {
   local snippet="$HOME/.shell_extras.sh"
   if [ ! -f "$snippet" ]; then
@@ -199,7 +205,7 @@ detect_platform() {
       echo "linux-gnu detected (likely ubuntu)"
       ;;
     "")
-      echo "Error: OSTYPE undefined, try sourcing this script or setting the variable properly"
+      echo "Error: OSTYPE undefined, try setting the variable properly"
       exit 1
       ;;
     *)
@@ -210,10 +216,10 @@ detect_platform() {
 }
 
 detect_shell() {
-  if [ "$SHELL" = "/bin/zsh" ] || [ "$SHELL" = "/opt/homebrew/bin/zsh" ]; then
+  if [ "${SHELL##*/}" = "zsh" ]; then
     echo "zsh detected"
     SHELL_DETECTED="zsh"
-  elif [ "$SHELL" = "/bin/bash" ] || [ "$SHELL" = "/opt/homebrew/bin/bash" ]; then
+  elif [ "${SHELL##*/}" = "bash" ]; then
     echo "bash detected"
     SHELL_DETECTED="bash"
   else

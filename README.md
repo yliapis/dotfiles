@@ -3,7 +3,7 @@
 Shell configuration, packages, and AI coding tools for macOS and Linux.
 
 ```sh
-source install.sh   # install
+./install.sh        # install
 make install        # install, and also sync the AI coding tools
 make refresh        # upgrade an existing installation, and also sync
 make help           # list all targets
