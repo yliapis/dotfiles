@@ -9,6 +9,7 @@
 #   GUI_INSTALL=1 ./install.sh        # deprecated alias for BREW_BUNDLE=1
 #   HERDR_PLUGIN_INSTALL=1 ./install.sh   # also install herdr plugins
 #   INSTALL_PI=0 ./install.sh         # skip the pi coding agent
+#   BACKUP_OLD_DOTFILES=1 ./install.sh    # back up the home files it overwrites
 #   APT_UPGRADE=1 ./install.sh        # Linux: also run apt update/upgrade
 #   SYNC_CODING_TOOLS=1 ./install.sh  # also run sync-coding-tools.sh
 #   SYNC_CODING_TOOLS_DEST=/path ./install.sh  # sync under /path (default: $HOME)
@@ -47,6 +48,12 @@
 #   INSTALL_PI=1          Both modes: run scripts/install-pi.sh (the pi coding
 #                         agent, https://pi.dev) when 1. On by default; set to
 #                         0 to skip. The script stays runnable directly.
+#   BACKUP_OLD_DOTFILES=0 Install, and refresh with RERUN_INSTALL=1: these
+#                         overwrite the $HOME copies of the home-config/ files.
+#                         When 1, first copy each one that differs to
+#                         ~/.dotfiles-backup-<UTC-timestamp>/, with the same
+#                         directory structure. make unlink does not remove or
+#                         restore home-config/ files.
 #   SYNC_CODING_TOOLS=0   Both modes: run scripts/sync-coding-tools.sh when 1.
 #                         Off by default. make install and make refresh pass
 #                         SYNC_CODING_TOOLS=1 unless you override it.
@@ -87,6 +94,7 @@ REFRESH_BREWFILE=${REFRESH_BREWFILE:-1}
 REFRESH_SCRIPTS=${REFRESH_SCRIPTS:-1}
 HERDR_PLUGIN_INSTALL=${HERDR_PLUGIN_INSTALL:-0}
 INSTALL_PI=${INSTALL_PI:-1}
+BACKUP_OLD_DOTFILES=${BACKUP_OLD_DOTFILES:-0}
 SYNC_CODING_TOOLS=${SYNC_CODING_TOOLS:-0}
 SYNC_CODING_TOOLS_DEST=${SYNC_CODING_TOOLS_DEST:-$HOME}
 APT_UPGRADE=${APT_UPGRADE:-0}
@@ -105,7 +113,7 @@ unset HOMEBREW_TAILSCALE_HEADLESS
 export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1
 
 print_usage() {
-  sed -n '4,33p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
+  sed -n '4,34p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -170,10 +178,29 @@ run_install_scripts() {
   return "$failed"
 }
 
+backup_home_config() {
+  local src_dir=$1 backup_dir files rel
+  backup_dir="$HOME/.dotfiles-backup-$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+  files=$(cd "$src_dir" && find . ! -type d) || return 1
+  while IFS= read -r rel; do
+    rel=${rel#./}
+    [ -e "$HOME/$rel" ] || continue
+    cmp -s "$src_dir/$rel" "$HOME/$rel" && continue
+    mkdir -p "$(dirname "$backup_dir/$rel")" || return 1
+    # -L: GNU cp overwrites the target of a symlink, so save the contents.
+    cp -pL "$HOME/$rel" "$backup_dir/$rel" || return 1
+    echo "backed up $HOME/$rel to $backup_dir/$rel"
+  done <<< "$files"
+}
+
 copy_home_config() {
   local src_dir="$DOTFILES_ROOT/home-config"
   if [ ! -d "$src_dir" ]; then
     echo "Error: missing home-config dir: $src_dir"
+    exit 1
+  fi
+  if [[ "$BACKUP_OLD_DOTFILES" == "1" ]] && ! backup_home_config "$src_dir"; then
+    echo "Error: backup failed; home files not overwritten"
     exit 1
   fi
   echo "copying $src_dir/ into $HOME (overwriting)"

@@ -1,14 +1,19 @@
 ---
 id: TKT-043
 title: copy_home_config overwrites $HOME files with no backup and no reversal path
-status: To Do
-assignee: []
-created_date: '2026-09-08 19:31'
-updated_date: '2026-09-08 21:40'
+status: Done
+assignee:
+  - '@claude'
+created_date: '2026-09-08T19:31:00Z'
+updated_date: '2027-01-01T08:04:54Z'
+field_updated_at:
+  status: '2027-01-01T08:04:54.653Z'
+  assignee: '2027-01-01T08:03:48.614Z'
+  content: '2027-01-01T08:04:54.653Z'
 labels:
   - install
   - home-config
-  - 'estimate:S'
+  - estimate:S
   - critique-fable-2026-07-12
   - critique-composer-2026-07-12
   - critique-opus-2026-08-16
@@ -23,11 +28,19 @@ references:
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:211
   - >-
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:219
-  - 'install.sh:118-126'
-  - 'docs/reports/repo-critique-visualizations-2026-07-24.html:481-545'
+  - install.sh:118-126
+  - docs/reports/repo-critique-visualizations-2026-07-24.html:481-545
 priority: medium
 type: fix
 ordinal: 41000
+workflow_history:
+  - at: '2027-01-01T08:03:48Z'
+    from: To Do
+    status: In Progress
+  - at: '2027-01-01T08:04:54Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -53,7 +66,20 @@ Fable 2026-07-12 (minor), Composer 2026-07-12 (minor 1/10), Opus 2026-08-16 (div
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Before overwriting, any pre-existing $HOME file that differs from its home-config/ source is copied to ~/.dotfiles-backup/<UTC-timestamp>/<relative-path>
-- [ ] #2 The install log names each backed-up file
-- [ ] #3 The header and README state that home-config/ files are overwritten (with backup) and that make unlink does not remove them
+- [x] #1 With BACKUP_OLD_DOTFILES=1, before overwriting, any pre-existing $HOME file that differs from its home-config/ source is copied to ~/.dotfiles-backup-<UTC-timestamp>/<relative-path>; if that copy fails, nothing is overwritten
+- [x] #2 BACKUP_OLD_DOTFILES defaults to 0, and then no backup directory is created
+- [x] #3 The install log names each backed-up file
+- [x] #4 The header and README state that home-config/ files are overwritten, how to back them up, and that make unlink does not remove or restore them
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Owner decision 2027-01-01: backups are opt-in through BACKUP_OLD_DOTFILES=1 (default 0) and go to ~/.dotfiles-backup-<UTC-timestamp>/, not ~/.dotfiles-backup/<UTC-timestamp>/. Acceptance criteria updated to match.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added BACKUP_OLD_DOTFILES (default 0). When 1, install.sh copies each home file that differs from home-config/ to ~/.dotfiles-backup-<UTC-timestamp>/ with the same paths before overwriting. Proved with make install in a throwaway HOME, with brew and the install scripts stubbed. AC1: a differing .vimrc and .cursor/mcp.json were saved with contents and mode 600 intact, identical and absent files were skipped, and with an unwritable HOME the run exited non-zero and .vimrc kept its old contents. AC2: unset and 0 both left no backup directory. AC3: the log prints one 'backed up' line per file. AC4: header and README updated; sync-coding-tools.sh --unlink left the backups and home-config files in place.
+<!-- SECTION:FINAL_SUMMARY:END -->
