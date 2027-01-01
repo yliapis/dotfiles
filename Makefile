@@ -8,7 +8,7 @@
 # `make glances-web-password`, `make glances-web-status`,
 # `make glances-web-restart`, `make glances-web-uninstall`,
 # `make headless-check`, `make always-on`, `make tailscale-headless`,
-# `make dry-run`, `make status`,
+# `make bootstrap-mac-gui`, `make dry-run`, `make status`,
 # `make unlink`, `make clean`, `make sync-help`, and `make help` (default) all
 # work without the user having to remember the flag set.
 #
@@ -39,6 +39,8 @@
 #   scripts/macos-always-on.sh      no idle sleep, restart after a power cut.
 #   scripts/install-tailscale.sh    with TAILSCALE_HEADLESS=1: tailscaled at
 #                                   boot. TURNS OFF FILEVAULT.
+#   scripts/bootstrap-mac-gui.sh    this Mac's scroll direction, Dock, and dark
+#                                   mode. Replaces the Dock.
 
 # GNU Make ignores $SHELL from the environment and defaults to /bin/sh.
 # Honor the user's login shell when make's SHELL was not set on the command line.
@@ -56,7 +58,7 @@ BREW_BUNDLE ?= 1
 SYNC_CODING_TOOLS ?= 1
 SYNC_CODING_TOOLS_DEST ?= $(HOME)
 
-.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns pi-hole pi-hole-status pi-hole-uninstall glances-web glances-web-password glances-web-status glances-web-restart glances-web-uninstall headless-check always-on tailscale-headless
+.PHONY: help install refresh sync-help sync sync-cursor sync-claude sync-opencode sync-agents sync-pi dry-run status unlink clean mirrors mirrors-check skills-index skills-index-check commands-index commands-index-check remote-login remote-login-off remote-login-status local-dns pi-hole pi-hole-status pi-hole-uninstall glances-web glances-web-password glances-web-status glances-web-restart glances-web-uninstall headless-check always-on tailscale-headless bootstrap-mac-gui
 
 install:        ## Run initial dotfiles install (./install.sh; Brewfile on; coding-tools sync on)
 	@BREW_BUNDLE="$(BREW_BUNDLE)" SYNC_CODING_TOOLS="$(SYNC_CODING_TOOLS)" SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" ./install.sh
@@ -154,6 +156,9 @@ always-on:      ## Stop this Mac going to sleep when idle; restart it after a po
 
 tailscale-headless: ## Run Tailscale at boot, without the app; TURNS OFF FILEVAULT (disk encryption)
 	@TAILSCALE_HEADLESS=1 ./scripts/install-tailscale.sh
+
+bootstrap-mac-gui: ## Set this Mac's scroll direction, Dock, and dark mode; replaces the Dock
+	@./scripts/bootstrap-mac-gui.sh
 
 dry-run:        ## Show what `make sync` would do (no filesystem writes)
 	@SYNC_CODING_TOOLS_DEST="$(SYNC_CODING_TOOLS_DEST)" $(SCRIPT) --dry-run

@@ -13,6 +13,16 @@ The header of `install.sh` lists the options. For example, `make refresh SYNC_CO
 
 The installation overwrites `~/.vimrc`, `~/.tmux.conf`, `~/.shell_extras.sh`, and `~/.cursor/mcp.json`. To keep your old files, run `make install BACKUP_OLD_DOTFILES=1`. This command first copies the files that differ to `~/.dotfiles-backup-<UTC-timestamp>/`. `make unlink` does not remove or restore these files.
 
+## Mac GUI settings
+
+`make bootstrap-mac-gui` sets the scroll direction, the Dock, and dark mode. `make install` and `make refresh` do not run it. On a new Mac, run `make install` first, because the Dock gets only the apps that are installed.
+
+The settings and the list of Dock apps are in `scripts/bootstrap-mac-gui.sh`. The script replaces the Dock. It first saves the old Dock in `~/.local/state/dotfiles/`, and shows the command that restores it.
+
+- Before you run it, quit System Settings.
+- If macOS asks, let your terminal control System Events. Dark mode needs this permission.
+- If the scroll direction does not change, log out and log in again.
+
 ## Mac as a server
 
 These targets are only for macOS. `make install` and `make refresh` do not run them by default.

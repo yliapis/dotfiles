@@ -203,6 +203,8 @@ cask "font-jetbrains-mono-nerd-font"
 cask "apparency" if OS.mac?
 cask "cyberduck" if OS.mac?
 cask "daisydisk" if OS.mac?
+# scripts/bootstrap-mac-gui.sh sets the Dock with it.
+brew "dockutil" if OS.mac?
 cask "keepingyouawake" if OS.mac?
 cask "ledger-wallet" if OS.mac?
 cask "rectangle" if OS.mac?
