@@ -1,3 +1,8 @@
+---
+argument-hint: "[output_path] [format=...] [mode=...] [workspace_roots] [transcript=...] [include_sections=...] [-i]"
+arguments: [output_path, format, mode, workspace_roots, transcript_paths, include_sections]
+---
+
 # Save Session State
 
 ## Task

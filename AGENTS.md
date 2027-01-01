@@ -117,6 +117,16 @@ config load on a known key with the wrong type (Claude's comma-separated
 `tools:` string, or a `color:` name outside its theme enum). Anything
 tool-specific belongs in the body instructions instead.
 
+Command and skill frontmatter declares the parameters the body documents, in the
+[Claude Code skill format](https://code.claude.com/docs/en/skills.md).
+`arguments` names every parameter a user can set, in body order.
+`argument-hint` shows the same list plus flags such as `[-i]`, with `[name=...]`
+where the body accepts only a `key=value` token. Keep the hint quoted:
+unquoted `[a] [b]` is invalid YAML. Update both keys when a parameter changes,
+and leave both out when there are none. Do not add `$name` placeholders to a
+body: they expand by position, so `key=value` and free-text input would land in
+the wrong parameter.
+
 ## Pull requests
 
 Agent-opened PRs use the body in [`docs/pr-template.md`](docs/pr-template.md).

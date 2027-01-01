@@ -1,3 +1,8 @@
+---
+argument-hint: "[worklist] [mode] [max_items] [verify_command] [commit_scope] [on_failure] [dry_run]"
+arguments: [worklist, mode, max_items, verify_command, commit_scope, on_failure, dry_run]
+---
+
 # Address Worklist Commit Loop (Compatibility)
 
 ## Status

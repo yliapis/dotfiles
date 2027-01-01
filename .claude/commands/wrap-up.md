@@ -1,3 +1,8 @@
+---
+argument-hint: "[base_branch] [remote] [archive_root] [rollup] [rollup_threshold] [include_categories] [exclude_categories] [delete_after_merge] [event_log_path] [trajectory_path] [learnings_path] [save_trajectory] [-i]"
+arguments: [base_branch, remote, archive_root, rollup, rollup_threshold, include_categories, exclude_categories, delete_after_merge, event_log_path, trajectory_path, learnings_path, save_trajectory]
+---
+
 # Wrap Up
 
 ## Task

@@ -1,6 +1,8 @@
 ---
 name: worktree-task
 description: "Launch agents in isolated git worktrees to execute a task end-to-end, then present per-worktree diffs for review and selective merge. Use when worktrees are referenced to execute a task resulting in file changes, when sandboxing risky edits, or when running parallel attempts on one task. Composed by the `agent-swarm` skill as the worktree primitive."
+argument-hint: "[task] [base_branch] [worktree_name] [delete_worktree] [merge_mode] [test_command] [agent_model] [parallelism] [concurrency] [num_partitions] [stop_condition]"
+arguments: [task, base_branch, worktree_name, delete_worktree, merge_mode, test_command, agent_model, parallelism, concurrency, num_partitions, stop_condition]
 ---
 
 # Worktree Task

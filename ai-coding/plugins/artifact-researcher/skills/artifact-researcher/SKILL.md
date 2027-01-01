@@ -1,6 +1,8 @@
 ---
 name: artifact-researcher
 description: "Route an analysis type across one or more artifacts — a single repo, a repo collection, or a folder of docs — and write a cited research file. Use when the user asks to research artifacts, write Architecture.md, inventory a collection, compare repos, deep-dive a control path, or analyze a folder of docs."
+argument-hint: "[type=...] [artifacts=...] [out=...] [use_worktree=...] [base_branch=...] [worktree_name=...]"
+arguments: [type, artifacts, out, use_worktree, base_branch, worktree_name]
 license: MIT
 ---
 

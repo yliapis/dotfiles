@@ -1,3 +1,8 @@
+---
+argument-hint: "[domain] [key=value ...]"
+arguments: [domain]
+---
+
 # Ralph Design
 
 ## Task

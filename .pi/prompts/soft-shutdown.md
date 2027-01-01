@@ -1,3 +1,8 @@
+---
+argument-hint: "[session_branches] [session_worktrees] [base_branch] [remote] [todo_source] [allow_unpushed] [-i]"
+arguments: [session_branches, session_worktrees, base_branch, remote, todo_source, allow_unpushed]
+---
+
 # Soft Shutdown
 
 ## Task

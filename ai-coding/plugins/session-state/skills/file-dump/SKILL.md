@@ -1,6 +1,8 @@
 ---
 name: file-dump
 description: "Dump ad-hoc content from the current session — an analysis, review, report, comparison, plan, or tool output — into one well-named file at the standard dump location. Use when the user asks to dump something to a file, dump this to disk, write the analysis out to a file, save the output as a file, or export content to a file without naming a destination. For session trajectories use trajectory-snapshot; for resumable session state use the save-session-state command."
+argument-hint: "[description] [save_dir] [filename_format] [model] [session]"
+arguments: [description, save_dir, filename_format, model, session]
 license: MIT
 ---
 

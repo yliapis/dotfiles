@@ -1,3 +1,8 @@
+---
+argument-hint: "[source_branch] [target_branch] [merge_strategy] [remote] [commit_message] [include_push]"
+arguments: [source_branch, target_branch, merge_strategy, remote, commit_message, include_push]
+---
+
 # Merge Commit Push
 
 ## Task

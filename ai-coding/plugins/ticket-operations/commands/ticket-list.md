@@ -1,3 +1,8 @@
+---
+argument-hint: "[target] [status=...] [limit=...] [sort=...]"
+arguments: [target, status, limit, sort]
+---
+
 # Ticket List
 
 ## Task
