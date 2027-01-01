@@ -1,6 +1,8 @@
 ---
 name: ticket-crud
 description: "Create a new local Markdown ticket set and WORKLIST.md from an analysis, review, plan, or checklist, and update lifecycle state, definitions, or the worklist projection of an existing set. Use when the user asks to create tickets, ticketize findings, break work into ticket files, persist a local backlog, or to change ticket status, owner, reason, metadata, body, acceptance criteria, or dependencies, or to reconcile a worklist. Do not use to implement or verify ticket work, or to operate an external tracker."
+argument-hint: "[operation] [dry_run] [source] [ticket_template] [granularity] [min_severity] [id_prefix] [output_dir] [on_existing] [-i] [target] [patch] [projection] [legacy] [legacy_worklist] [legacy_accept] [mode] [approve] [operation_id] [commit] [recovery]"
+arguments: [operation, dry_run, source, ticket_template, granularity, min_severity, id_prefix, output_dir, on_existing, target, patch, projection, legacy, legacy_worklist, legacy_accept, mode, approve, operation_id, commit, recovery]
 license: MIT
 ---
 

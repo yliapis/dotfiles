@@ -1,3 +1,8 @@
+---
+argument-hint: "[traits] [target] [key=value ...]"
+arguments: [traits, target]
+---
+
 # Designer
 
 ## Task

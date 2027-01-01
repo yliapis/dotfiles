@@ -1,3 +1,8 @@
+---
+argument-hint: "[type=...] [artifacts=...] [out=...] [key=value ...]"
+arguments: [type, artifacts, out]
+---
+
 # Research Artifact
 
 ## Task

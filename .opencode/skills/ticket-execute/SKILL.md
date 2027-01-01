@@ -1,6 +1,8 @@
 ---
 name: ticket-execute
 description: "Execute open runnable tickets from a native local Markdown ticket set, verify acceptance with runtime evidence, update authoritative lifecycle state and WORKLIST.md, and create exactly one traceable Conventional Commit per successful ticket. Use when the user asks to implement a ticket, execute the next ticket, or work through selected tickets. Do not use for ticket creation, trackers, remotes, or checkbox-only tasks."
+argument-hint: "[target] [select] [mode] [verify_command] [commit_scope] [on_failure] [recovery] [legacy_worklist] [dry_run]"
+arguments: [target, select, mode, verify_command, commit_scope, on_failure, recovery, legacy_worklist, dry_run]
 license: MIT
 ---
 

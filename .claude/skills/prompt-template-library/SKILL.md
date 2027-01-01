@@ -1,6 +1,7 @@
 ---
 name: prompt-template-library
 description: "Pick a starting skeleton from the prompt template library when an agent is drafting a new prompt. Use whenever a new prompt is being drafted (typically via `/meta-prompt` or any equivalent flow) to seed the draft with the highest-scoring template from `templates/*.md` automatically, or to flip to interactive selection when `--interactive-template` is set."
+argument-hint: "[--interactive-template]"
 license: MIT
 ---
 

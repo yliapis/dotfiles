@@ -1,6 +1,8 @@
 ---
 name: trajectory-snapshot
 description: "Snapshot the current agent session's trajectory into a file at a chosen granularity — verbatim replay, condensed per-turn bullets, summary narrative, or a lossless copy of the tool's native session transcript. Use when the user asks to snapshot this session, save or export the trajectory, dump the conversation to markdown, export the raw session transcript, or capture the session timeline before wrapping up."
+argument-hint: "[filename_format] [granularity] [coding_tool]"
+arguments: [filename_format, granularity, coding_tool]
 ---
 
 # Trajectory Snapshot

@@ -1,3 +1,8 @@
+---
+argument-hint: "[context] [criteria] [model] [parallel] [num_experiments] [-i]"
+arguments: [context, criteria, model, parallel, num_experiments]
+---
+
 # Critique
 
 ## Task

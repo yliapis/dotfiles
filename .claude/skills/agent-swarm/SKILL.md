@@ -1,6 +1,8 @@
 ---
 name: agent-swarm
 description: Orchestrate parallel agent fan-out (best-of-N) for AI coding tasks — gate the swarm-vs-single decision, size the swarm, shape it with a topology (parallel / partitioned / staged / pipeline), draw that topology as a mermaid diagram and confirm or iterate on it with the user when the interaction mode calls for it (default / preview / interactive / plan), pick a model-mix shape (broadcast / per-agent / per-partition), dispatch siblings through worktree-task, watchdog hangs with a 5-minute default and explicit replacement policy, and aggregate by running every requested selection mode in parallel (manual, auto-best, synthesize, vote, hybrid, tournament, consensus) over the surviving members. Use when the user asks for an agent swarm, agent fan-out, best-of-N, parallel agent runs, swarm orchestration, swarm topology, staged or pipelined agents, planning or previewing the swarm shape, worktree fan-out, multiple plausible approaches, or independent exploration that adds signal.
+argument-hint: "[num_agents] [topology] [mode] [preview_swarm_topology] [max_iterations] [parallel_agents] [model_mix] [num_partitions] [selection_modes] [peer_review] [test_command] [aggregator] [min_successes] [relaunch_on_hang_after] [replacement_policy] [cost_cap] [pattern]"
+arguments: [num_agents, topology, mode, preview_swarm_topology, max_iterations, parallel_agents, model_mix, num_partitions, selection_modes, peer_review, test_command, aggregator, min_successes, relaunch_on_hang_after, replacement_policy, cost_cap, pattern]
 license: MIT
 ---
 

@@ -1,3 +1,8 @@
+---
+argument-hint: "[input] [update-mode=...] [styles=...] [save_path] [worktree] [n=...] [k=...] [focus-hints=...] [auto-save-winner=...] [-i]"
+arguments: [input, update_mode, styles, save_path, worktree, n, k, focus_hints, auto_save_winner]
+---
+
 # Meta-Prompt: Create or Refine a Task Prompt
 
 ## Task

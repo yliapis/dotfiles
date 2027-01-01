@@ -1,6 +1,8 @@
 ---
 name: design-skill
 description: "Manually-invoked meta-skill that authors a new designer trait card against design-skill/TEMPLATE.md. Use when the user explicitly asks to author a new design trait, scaffold a new trait card for the designer skill, add a design flavor alongside declarative and deterministic, or run a design-skill walkthrough. Manually invoked only — do not auto-apply on bare 'create a skill' phrasings or unrelated authoring tasks."
+argument-hint: "[trait_name=...] [description=...] [mode=...] [force=...] [persistence=...] [artifact_path=...] [use_worktree=...] [max_iterations=...]"
+arguments: [trait_name, description, mode, force, persistence, artifact_path, use_worktree, max_iterations]
 license: MIT
 ---
 

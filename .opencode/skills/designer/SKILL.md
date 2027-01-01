@@ -1,6 +1,8 @@
 ---
 name: designer
 description: "Manually-invoked design controller that applies one or more design traits — declarative (YAML DSL and schema modeling), deterministic (reproducibility and non-determinism elimination), and concise (redundancy elimination and tightening) — to a target via explicit control knobs (traits, mode, approval, depth, persistence, fan_out). Use when the user explicitly invokes designer, asks for a design controller, asks to compose multiple design philosophies with explicit parameters, or asks for a step-by-step design walkthrough against a named trait. Manually invoked only — do not auto-apply on bare 'design X' phrasings, unrelated edits, or general refactoring."
+argument-hint: "[traits=...] [target] [mode=...] [precedence=...] [fan_out=...] [approval=...] [stop_condition=...] [deliverable_shape=...] [audience=...] [depth=...] [persistence=...] [artifact_path=...] [use_worktree=...] [base_branch=...] [worktree_name=...] [max_iterations=...] [agent_model=...]"
+arguments: [traits, target, mode, precedence, fan_out, approval, stop_condition, deliverable_shape, audience, depth, persistence, artifact_path, use_worktree, base_branch, worktree_name, max_iterations, agent_model]
 license: MIT
 ---
 
