@@ -5,11 +5,14 @@ title: >-
   under a cache-cleanup name
 status: To Do
 assignee: []
-created_date: '2026-09-08 19:30'
+created_date: '2026-09-08T19:30:00Z'
+updated_date: '2027-01-01T08:06:51Z'
+field_updated_at:
+  content: '2027-01-01T08:06:51.419Z'
 labels:
   - install
   - brewfile
-  - 'estimate:S'
+  - estimate:S
   - critique-opus-2026-08-16
 dependencies: []
 references:
@@ -19,8 +22,8 @@ references:
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:186-188
   - >-
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:200
-  - 'install.sh:45'
-  - 'install.sh:299-305'
+  - install.sh:45
+  - install.sh:299-305
 priority: high
 type: fix
 ordinal: 26000
@@ -54,3 +57,9 @@ Opus bootstrap critique 2026-08-16: critical (3/5 runs), naming finding promoted
 - [ ] #3 Brewfile.mas is included only on macOS, matching run_brewfile_mas
 - [ ] #4 The variable name, function name, and header text state that the step uninstalls packages absent from the Brewfiles
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cancelled by the owner, 2027-01-01: not needed. CLEAR_CACHE is opt-in, off by default, and no make target sets it. The wrong-DOTFILES_ROOT path to an empty manifest was closed by TKT-025, which refuses a sourced install.sh. Accepted as is: CLEAR_CACHE=1 still uninstalls every Homebrew package absent from the Brewfiles, without a prompt.
+<!-- SECTION:NOTES:END -->
