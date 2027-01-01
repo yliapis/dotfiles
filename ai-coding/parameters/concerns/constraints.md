@@ -18,8 +18,9 @@ also defines the validation vocabulary the other concern files reference.
   ticket's implementation is staged but before completion/commit
   (ticket-execute, where failure invokes journal-guarded rollback and
   `{on_failure}`).
-- **Validation:** agent-swarm requires it when any of `auto-best`, `vote`,
-  `hybrid`, `tournament` is in `{selection_modes}`.
+- **Validation:** agent-swarm requires it when any of `auto-best`, `vote`
+  (unless `{peer_review} = true`), `hybrid`, `tournament` is in
+  `{selection_modes}`.
   ticket-execute exports `TICKET_*` and `WORKLIST_FILE` variables.
 - **Propagation:** broadcast to every member; per-member exit codes bubble back
   into the report and gate merge eligibility. See

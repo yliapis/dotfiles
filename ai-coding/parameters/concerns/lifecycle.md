@@ -118,4 +118,4 @@ live:
 - `{operation}` (ticket-crud) — `create` | `update`; selects which half of the
   ticket lifecycle runs, inferred from `{source}` or `{target}` when omitted.
 - `{allow_unpushed}` (soft-shutdown) — tolerate unpushed commits on the
-  current branch without blocking shutdown. Default: `false`.
+  current branch or `{base_branch}` without blocking shutdown. Default: `false`.
