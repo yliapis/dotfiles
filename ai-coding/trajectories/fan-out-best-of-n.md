@@ -36,7 +36,7 @@ Working notes for evolving `meta-prompt.md` and `worktree-task-agent.md` toward 
 
 ## Next experiments
 - [ ] Copy the three `{num_partitions}` worked examples (scalar / list-by-agent / list-by-partition) from this file into `worktree-task-agent.md`. *Done when:* each shape has one inline example in `worktree-task-agent.md`, and the Observation above no longer carries a gap annotation.
-- [ ] Add `{focus_hints}` to `meta-prompt.md`. *Done when:* the spec lists the parameter and shows one worked example of per-variant hint dispatch under `{n} > 1`.
+- [x] Add `{focus_hints}` to `meta-prompt.md`. *Done when:* the spec lists the parameter and shows one worked example of per-variant hint dispatch under `{n} > 1`.
 - [ ] Pilot `{min_successes}` in `worktree-task-agent.md`. *Done when:* a `{parallelism}=4, {min_successes}=2` run with 2 deliberate failures completes selection rather than aborting.
 - [ ] Pilot `{relaunch_on_hang_after}` in `worktree-task-agent.md`. *Done when:* a deliberately-hung subagent is auto-aborted and replaced once within the configured duration.
 - [ ] Define a concrete `auto-best` selection rubric (inputs, scoring, tie-breakers). *Done when:* the rubric is documented in `worktree-task-agent.md` with at least one named tie-breaker, and `{auto_save_winner}` cites it as its "clear winner" contract.
