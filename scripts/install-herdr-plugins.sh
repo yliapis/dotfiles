@@ -25,8 +25,8 @@
 #   herdr-push  herdr plugin install dcolinmorgan/herdr-push
 #               (herdr-remote phone/Telegram path; zero extra brew deps)
 #   rust/cargo  only if a plugin's fetch-or-build falls back to source
-#               (herdr-file-viewer). Relocate `brew "rust"` into the Brewfile
-#               if you hit that path regularly.
+#               (herdr-file-viewer). If you hit that path, run
+#               scripts/install-rust.sh first.
 
 set -euo pipefail
 
