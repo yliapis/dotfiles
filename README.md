@@ -9,7 +9,7 @@ make refresh        # upgrade an existing installation, and also sync
 make help           # list all targets
 ```
 
-The header of `install.sh` lists the options. For example, `make refresh SYNC_CODING_TOOLS=0` skips the sync.
+The header of `install.sh` lists the options. For example, `make refresh SYNC_CODING_TOOLS=0` skips the sync, and `INSTALL_PI=0` skips the [pi](https://pi.dev) coding agent.
 
 ## Mac as a server
 
