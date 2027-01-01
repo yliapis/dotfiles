@@ -27,11 +27,16 @@ cards — only the two artifact groups below.
   | `manual` | user picks zero or one branch from the per-member report | — |
   | `auto-best` | rank by `test_command` exit, then smaller diff, fewer files, lower index | `test_command` |
   | `synthesize` | run `aggregator` over survivors; emit one merged artifact | `aggregator` |
-  | `vote` | group by output equivalence; largest group wins | `test_command` or comparable signature |
+  | `vote` | group by output equivalence; largest group wins. With `peer_review`, most peer ballots wins | `test_command` or comparable signature; neither with `peer_review` |
   | `hybrid` | filter by `test_command`, then `aggregator` over the filtered set | `test_command` and `aggregator` |
   | `tournament` | pairwise reduction to one | `test_command`; `candidate_count` must be a power of 2 |
   | `consensus` | emit only per-hunk agreement as a unified diff, plus contested hunks | comparable diffs |
 
+- `{peer_review}` — `true` | `false`. When `true`, `vote` counts ballots from the
+  surviving members reviewing each other's diffs instead of grouping by output
+  equivalence, at the cost of one extra agent run per member per ballot round.
+  Default: `false`. Needs `vote` selected, `{num_agents} >= 3`, and a topology
+  other than `pipeline`.
 - `{aggregator}` — prompt or shell command that produces a merged artifact from
   candidates. Required when `synthesize` or `hybrid` is selected.
 - `{min_successes}` — minimum members reaching `success` before aggregation

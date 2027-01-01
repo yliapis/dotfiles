@@ -153,6 +153,7 @@ presets `traits=[declarative]`, `approval=interactive`,
 | `{model_mix}` | artifact-specific | [models](concerns/models.md#artifact-specific) |
 | `{num_partitions}` | [`partition_count`](concerns/replication.md#partition_count) | replication |
 | `{selection_modes}` | artifact-specific | [selection](concerns/selection.md#agent-swarm) |
+| `{peer_review}` | artifact-specific | [selection](concerns/selection.md#agent-swarm) |
 | `{test_command}` | [`test_command`](concerns/constraints.md#test_command) | constraints |
 | `{aggregator}` | artifact-specific | [selection](concerns/selection.md#agent-swarm) |
 | `{min_successes}` | artifact-specific | [selection](concerns/selection.md#agent-swarm) |

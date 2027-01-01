@@ -23,7 +23,8 @@ This skill is the policy layer above `.cursor/skills/worktree-task/SKILL.md`. It
 - `{model_mix}` — model-assignment shape: `broadcast` (one model to all), `per-agent` (list of length `{num_agents}`), or `per-partition` (list of length `{num_partitions}` broadcast across contiguous slices); optional, default: `broadcast` with the parent agent's model.
 - `{num_partitions}` — contiguous grouping of member slots, serving both per-partition model assignment and the `partitioned` / `staged` topologies from one value; optional with default `{num_agents}` when only `{model_mix} = per-partition` needs it, required with no default when `{topology}` is `partitioned` or `staged` (then MUST be an integer in `2..{num_agents}`). MUST divide `{num_agents}` evenly.
 - `{selection_modes}` — list (any subset) of: `manual`, `auto-best`, `synthesize`, `vote`, `hybrid`, `tournament`, `consensus`. Every listed mode runs in parallel over the surviving members and produces its own outcome block; optional, default: `auto` (every mode whose prerequisites are met given the other parameters and whose rule the resolved `{topology}` supports; skipped modes are listed in the report with the missing prerequisite or the topology reason).
-- `{test_command}` — shell verifier each member runs in its worktree; required when any of `auto-best`, `vote`, `hybrid`, `tournament` is in `{selection_modes}`.
+- `{peer_review}` — `true` | `false`; optional, default: `false`. When `true`, `vote` picks its winner by peer ballot instead of output equivalence: the surviving members review each other's diffs (see Peer Review). The ballot costs extra agent runs, which the cost projection counts. `true` is a validation error when the resolved `{selection_modes}` omits `vote` (including a list a `{pattern}` supplied), when `{topology} = pipeline`, or when `{num_agents} < 3`.
+- `{test_command}` — shell verifier each member runs in its worktree; required when any of `auto-best`, `vote` (unless `{peer_review} = true`), `hybrid`, `tournament` is in `{selection_modes}`.
 - `{aggregator}` — prompt or shell command that produces a merged artifact from candidates; required when `synthesize` or `hybrid` is in `{selection_modes}`.
 - `{min_successes}` — minimum members reaching `success` before aggregation runs; optional, default: `ceil({num_agents} / 2)`, or `1` under `{topology} = pipeline` where stages are cumulative rather than independent. If unmet after replacements terminate, every selection mode reports `under-floor` and no winner is auto-selected.
 - `{relaunch_on_hang_after}` — wall-clock duration after which a silent member is force-aborted; optional, default: `5m`. Replacement happens per `{replacement_policy}`.
@@ -45,6 +46,8 @@ This skill is the policy layer above `.cursor/skills/worktree-task/SKILL.md`. It
 - [ ] When `{relaunch_on_hang_after}` expires for a member, that member is force-aborted; replacement happens iff `{replacement_policy}` allows; replacements never recurse.
 - [ ] When `successes < {min_successes}` after the run terminates (including replacements), every selection mode reports `under-floor`; no winner is auto-selected.
 - [ ] Every entry in the resolved `{selection_modes}` either runs over the surviving members or reports `skipped: <reason>`, and each produces its own outcome block in the Aggregation section.
+- [ ] When `{peer_review} = true`, `vote` reports the ballot tally and abstentions, and no reviewer was shown its own diff or any candidate's slot or model.
+- [ ] When the surviving members' diffs are near-identical per the Collapse Check, the Recommendation section says so; the check changes no selection outcome.
 - [ ] Structured JSON Lines events are emitted in the dedicated `### Events` section of every reply, in chronological order, covering the swarm-gate verdict, the resolved mode, any design the user settled, dispatch, member lifecycle, replacements, per-mode selection results, and run completion.
 - [ ] At most one worktree branch is merged back per invocation, regardless of how many selection modes converged on the same winner.
 
@@ -53,7 +56,7 @@ This skill is the policy layer above `.cursor/skills/worktree-task/SKILL.md`. It
 - MUST run the Swarm Gate before any side effect. At least one trigger MUST fire AND its identifier MUST appear in the response; otherwise abort and recommend a single agent.
 - MUST compose with `worktree-task` for every worktree side effect (create, run, diff, merge prompt). MUST NOT re-specify or re-implement worktree mechanics.
 - MUST validate parameters before dispatch; fail fast with no filesystem side effects on validation failure.
-- MUST keep each member isolated to its assigned worktree; members MUST NOT read, write, or run commands against the calling worktree or any sibling worktree. Upstream context under `staged` / `pipeline` reaches a member as text in its task, never as filesystem access to another member's worktree.
+- MUST keep each member isolated to its assigned worktree; members MUST NOT read, write, or run commands against the calling worktree or any sibling worktree. Upstream context under `staged` / `pipeline`, and candidate diffs under `{peer_review}`, reach an agent as text in its task, never as filesystem access to another member's worktree.
 - MUST NOT nest a topology: members never spawn members, so hierarchical, recursive, and dynamically-grown shapes stay out of the catalog. `staged` and `pipeline` order the swarm's own slots; they do not create new ones.
 - MUST let `{mode}` alone decide whether the run pauses. Drawing the topology never pauses anything on its own — `preview` draws and dispatches — and no mode's pause stands in for the `{cost_cap}` projection.
 - MUST NOT dispatch a plan the user has not seen under `interactive` and `plan`: every revision is re-rendered before it can be approved, and a decline or a `plan-cap-hit` ends the run with no worktree.
@@ -331,19 +334,36 @@ Validation: list-by-agent length MUST equal `{num_agents}`; list-by-partition le
 
 ## Selection Modes (run in parallel)
 
-All modes listed in the resolved `{selection_modes}` run independently over the surviving members; each emits its own outcome block. Each mode is a read-only pass over the same data, so running several is cheap and gives the caller a side-by-side comparison.
+All modes listed in the resolved `{selection_modes}` run independently over the surviving members; each emits its own outcome block. Each mode is a read-only pass over the same data, so running several is cheap and gives the caller a side-by-side comparison. The one exception is `vote` under `{peer_review} = true`, whose ballot launches extra agents.
 
 | Mode | Decision rule | Requires |
 |---|---|---|
 | `manual` | Present per-member report; user picks zero or one branch | nothing extra |
 | `auto-best` | Rank by `{test_command}` exit (0 wins); break ties on smaller diff, fewer files touched, lower-index slot | `{test_command}` |
 | `synthesize` | Run `{aggregator}` over surviving members; emit one merged artifact (no branch is merged) | `{aggregator}` |
-| `vote` | Group members by output equivalence (test result + structural diff hash); pick largest group; tie-break on lower-index | `{test_command}` or comparable signature |
+| `vote` | Group members by output equivalence (test result + structural diff hash); pick largest group; tie-break on lower-index. Under `{peer_review} = true`, the peer ballot decides instead (see Peer Review) | `{test_command}` or comparable signature; neither under `{peer_review} = true` |
 | `hybrid` | Filter to members passing `{test_command}`, then run `{aggregator}` over the filtered subset (or fall back to manual pick if synthesis is inappropriate for the artifact type) | `{test_command}` AND `{aggregator}` |
 | `tournament` | Pairwise comparisons reduce `2^k` members to `1`; requires comparison cost to be cheap relative to member cost | `{test_command}`; `{num_agents}` MUST be a power of 2 |
 | `consensus` | Strict per-hunk overlap across members; emit only the agreed subset as a unified diff plus a list of contested hunks | comparable diffs |
 
 When `{selection_modes} = auto` (the default), the skill includes every mode whose prerequisites are met and whose rule the resolved `{topology}` supports (see Selection compatibility). Skipped modes appear in the Aggregation section as `skipped: <missing prerequisite>` or `skipped: <topology reason>` so the omission is auditable.
+
+### Peer Review
+
+Under `{peer_review} = true`, `vote` runs as a ballot:
+
+1. **Candidates** are the surviving members the pass covers, minus any that failed `{test_command}` when it is set.
+2. **Reviewers** are one fresh read-only agent per surviving member, on that slot's model, with at most `{parallel_agents}` running at once. Each gets the verbatim `{task}` plus every candidate's diff and test result except its own slot's, as text under neutral labels (`A`, `B`, …) that reveal neither slot nor model. Reviewers create no worktree and edit nothing.
+3. **Ballots** name one label and give a one-line reason. A missing or invalid ballot, or a reviewer that outlives `{relaunch_on_hang_after}`, is an abstention; reviewers are never replaced.
+4. **The winner** has the most ballots; ties break on smaller diff, then lower-index slot. With no valid ballot the outcome is `no-consensus`.
+
+With fewer than 3 survivors, `vote` reports `skipped: peer review needs 3 survivors`. Under `partitioned`, the partition pass limits the candidates but not the reviewers: round 1 has every reviewer cast one ballot per partition, and round 2 is the global ballot over the partition winners.
+
+### Collapse Check
+
+After the floor check, compare the surviving members' `git diff -w {base_branch}..<branch>` outputs pairwise. The swarm has collapsed when at least two members survive and every pair changes the same files and shares at least 90% of its changed lines: added and removed lines in common, divided by the larger diff's count. Two empty diffs share 100%. `pipeline` skips the check, because its stages are cumulative.
+
+Collapse is a report, not a verdict: it changes no selection outcome. Extra members added no signal, so suggest a single agent for the next iteration. When agreement was the goal (`{pattern}` is `sanity` or `consensus`, or `T4` fired), report it as confirmation instead.
 
 ## Replacement Policy
 
@@ -360,12 +380,14 @@ A replacement counts toward `{min_successes}` only if the replacement itself rep
 When `{cost_cap}` is set, the workflow runs a cost projection before dispatch:
 
 ```
-projected = ({num_agents} + projected_replacements) × per_agent_estimate
+projected = ({num_agents} + projected_replacements + projected_reviews) × per_agent_estimate
 ```
+
+`projected_reviews` is `0` unless `{peer_review} = true`, when it is `{num_agents}` per ballot round: one round, or two under `partitioned`.
 
 If `projected > {cost_cap}`, propose the largest `{num_agents}` value that fits the cap and wait for user approval. NEVER silently shrink. Without `{cost_cap}`, no pre-launch gate runs and cost is reported only via emitted events and the post-run report.
 
-Token spend follows `{num_agents}` under every topology. A wall-clock `{cost_cap}` MUST instead be projected against serial depth: `{num_agents}` stages under `pipeline`, `{num_partitions}` waves under `staged`, and `ceil({num_agents} / {parallel_agents})` batches under `parallel` and `partitioned`.
+Token spend follows `{num_agents}` under every topology. A wall-clock `{cost_cap}` MUST instead be projected against serial depth: `{num_agents}` stages under `pipeline`, `{num_partitions}` waves under `staged`, and `ceil({num_agents} / {parallel_agents})` batches under `parallel` and `partitioned`. Each peer-review ballot round adds `ceil({num_agents} / {parallel_agents})` more batches.
 
 ## Events
 
@@ -381,12 +403,14 @@ The skill emits structured events in a dedicated `### Events` section of the rep
 | `swarm.mode_resolved` | `mode`, `source` (`invocation` / `parameter` / `context`), `cue` (the row that fired, or `null` when the invocation named the mode) | After `{mode}` resolves and passes its enum check, before any other resolution |
 | `swarm.topology_previewed` | `topology`, `format`, `slot_count` (of the drawn plan, which is the approved size when the cost gate resized the swarm), `round` (`plan` only; omitted in every other mode) | Once per drawn plan, so once per `plan` round. `both` emits one event rather than one per block, and a closing reply that restates an already-drawn diagram emits none |
 | `swarm.design_settled` | `mode`, `rounds` (always `1` under `interactive`), `decision` (`approved` / `declined` under `interactive`; `verified` / `declined` / `plan-cap-hit` under `plan`) | When the user settles the design under `interactive` or `plan`, however it ends |
-| `swarm.dispatched` | `num_agents`, `parallel_agents`, `topology`, `model_mix`, `selection_modes` | After `worktree-task` is launched |
+| `swarm.dispatched` | `num_agents`, `parallel_agents`, `topology`, `model_mix`, `selection_modes`, `peer_review` | After `worktree-task` is launched |
 | `swarm.stage_started` | `kind` (`wave` / `stage`), `index`, `slots` (the global slot range it owns), `base_branch` | Before each wave or stage launches under `staged` / `pipeline` |
 | `member.started` | `slot`, `model`, `worktree_path` | When a member begins |
 | `member.progress` | `slot`, `last_activity_ms` | Heartbeat (per `worktree-task`'s reporting cadence) |
 | `member.completed` | `slot`, `status`, `test_exit`, `diff_lines` | When a member terminates (success / failed / incomplete) |
 | `member.replaced` | `slot`, `reason`, `replacement_model` | When a hung member is killed and respawned |
+| `swarm.collapsed` | `survivors`, `min_overlap` (lowest pairwise share of changed lines) | After the floor check, when the Collapse Check finds near-identical diffs |
+| `review.completed` | `slot`, `round`, `ballots` (the slots voted for; empty on abstention) | Once per reviewer per ballot round under `{peer_review} = true` |
 | `selection.completed` | `mode`, `result`, `rationale` | Once per resolved entry in `{selection_modes}` |
 | `swarm.done` | `successes`, `failures`, `replacements`, `wall_clock_s`, `floor_met`, `outcome` (`completed` / `declined` / `plan-cap-hit` / `validation-error`) | At end of run, including one that stopped before dispatch — every run past the gate emits exactly one, with zero counts and `floor_met=false` when no member ever started |
 
@@ -398,13 +422,13 @@ Events MUST appear in chronological order. Do NOT inline events outside the dedi
 2. **Resolve `{mode}`.** Take the invocation's value, rejecting an unknown one here rather than three steps later, or walk the Interaction Modes cues and fall back to `default`. Emit `swarm.mode_resolved`.
 3. **Apply pattern (if `{pattern}` is set).** Populate defaults for `{num_agents}`, `{topology}`, `{model_mix}`, and `{selection_modes}` from the Pattern Catalog row. User-set parameters override.
 4. **Resolve `{selection_modes}`.** When the value is `auto`, include every mode whose prerequisites are met given the other parameters and whose rule the resolved `{topology}` supports. Every catalog mode outside the resolved list is a skipped mode: record each one with its reason (the missing prerequisite, or the topology rule that excludes it) so the Aggregation section can report it.
-5. **Validate parameters.** Confirm sizing, topology (catalog value, partition count where required, `{parallel_agents}` under `pipeline`), the `{preview_swarm_topology}` value, `{max_iterations}` as an integer `>= 1`, the pairing rule that keeps a mode-specific knob out of a mode that ignores it, mix shape, partition divisibility, and selection-mode prerequisites. `{mode}` itself was already checked in step 2. Fail fast on any mismatch (no filesystem side effects), rendering `### Validation Error` and closing with `swarm.done` at `outcome=validation-error`, except inside a `plan` round, where a failed revision costs a round instead of the run.
+5. **Validate parameters.** Confirm sizing, topology (catalog value, partition count where required, `{parallel_agents}` under `pipeline`), the `{preview_swarm_topology}` value, `{max_iterations}` as an integer `>= 1`, the pairing rule that keeps a mode-specific knob out of a mode that ignores it, mix shape, partition divisibility, selection-mode prerequisites, and the `{peer_review}` preconditions. `{mode}` itself was already checked in step 2. Fail fast on any mismatch (no filesystem side effects), rendering `### Validation Error` and closing with `swarm.done` at `outcome=validation-error`, except inside a `plan` round, where a failed revision costs a round instead of the run.
 6. **Cost projection (when `{cost_cap}` is set).** Compute projected cost against `{num_agents}` for tokens and against the topology's serial depth for wall clock. If `projected > {cost_cap}`, propose the largest `{num_agents}` that fits and wait for user approval.
 7. **Draw and settle the design, per the resolved `{mode}`.** `default` skips this step entirely. Otherwise render the plan step 6 settled on into the `### Topology Preview` section and emit `swarm.topology_previewed`. Then: `preview` continues to dispatch; `interactive` takes one go/no-go and emits `swarm.design_settled`; `plan` runs the loop from Interaction Modes, re-entering steps 3 through 6 before each new round renders, so the pattern, selection modes, validation, and cost projection all track the current design, and emitting `swarm.design_settled` with the round count when it ends. A `declined` or `plan-cap-hit` outcome stops here with no worktree and no `swarm.dispatched`: the closing reply restates the last rendered diagram without drawing a new one, and closes with `swarm.done` carrying that outcome, zero counts, and `floor_met=false`.
 8. **Dispatch via `worktree-task`.** Follow the Dispatch shape table for the resolved `{topology}`: one invocation for `parallel` and `partitioned`, one per wave for `staged`, one per stage for `pipeline`. Every invocation carries the slice of the resolved `{agent_model}` assignment belonging to its slots, the `{task}` (verbatim, plus the `## Upstream Context` block for `staged` waves and `pipeline` stages after the first), `{test_command}` (when set), and `{merge_mode} = interactive`. Emit `swarm.dispatched` once for the plan and `swarm.stage_started` before each wave or stage. Do not re-implement worktree mechanics.
 9. **Watchdog.** Track each member's last activity. Emit `member.started`, `member.progress`, `member.completed` events as they fire. When `{relaunch_on_hang_after}` expires for a member, force-abort it; respawn per `{replacement_policy}` and emit `member.replaced`. Under `staged` and `pipeline`, the next wave or stage waits for the current one to terminate, replacements included.
-10. **Floor check.** When all live members terminate, count `success`. If below `{min_successes}`, every selection mode reports `under-floor`; skip aggregation and emit `swarm.done` with `floor_met=false`.
-11. **Run all resolved selection modes in parallel.** For each entry in the resolved `{selection_modes}`, apply its rule over the surviving members and emit `selection.completed`. Under `partitioned`, run each mode within every partition first, then globally over the partition outcomes. Each mode produces its own outcome block.
+10. **Floor and collapse checks.** When all live members terminate, count `success`. If below `{min_successes}`, every selection mode reports `under-floor`; skip aggregation and emit `swarm.done` with `floor_met=false`. Otherwise run the Collapse Check and emit `swarm.collapsed` when it fires.
+11. **Run all resolved selection modes in parallel.** For each entry in the resolved `{selection_modes}`, apply its rule over the surviving members and emit `selection.completed`. Under `partitioned`, run each mode within every partition first, then globally over the partition outcomes. Each mode produces its own outcome block. Under `{peer_review} = true`, `vote` runs its ballot per Peer Review and emits `review.completed` per reviewer.
 12. **Report and merge handoff.** Emit `swarm.done` at `outcome=completed`, then render the Output Format with that event last in its `### Events` section. Hand the chosen branch (if any) back through `worktree-task`'s merge prompt. At most one branch is merged per invocation, even if several modes converge on it.
 
 ## Output Format
@@ -435,6 +459,7 @@ Present this section when validation fails before dispatch, in place of `### Swa
 - `topology`: value plus the resolved layout — partitions, waves, or stages with their base branches.
 - `model_mix`: shape and resolved per-slot assignment.
 - `selection_modes`: resolved list; skipped modes with reasons.
+- `peer_review`: value.
 - `min_successes`: floor.
 - `relaunch_on_hang_after`: duration.
 - `replacement_policy`: value.
@@ -464,7 +489,7 @@ One block per resolved entry in `{selection_modes}`, in the order listed:
 #### `<mode>`
 
 - `Outcome`: chosen branch, synthesized artifact path, `under-floor`, `no-consensus`, or `skipped: <reason>`. Under `partitioned`, list the per-partition outcomes first, then the global one.
-- `Rationale`: one line tying the outcome to the mode's rule.
+- `Rationale`: one line tying the outcome to the mode's rule. For `vote` under `{peer_review} = true`, add the tally and the number of abstentions.
 
 ### Events
 
@@ -483,6 +508,7 @@ Fenced JSON Lines block in chronological order:
 - `Action`: one of `merge <branch>`, `apply synthesized artifact`, `await user pick`, `retry single-agent`, or `widen swarm`.
 - `Mode convergence`: which selection modes agreed on which outcome (e.g., `auto-best and vote both pick member 3; synthesize emitted a separate artifact; manual defers`).
 - `Confidence`: `high` / `medium` / `low` with a one-line reason.
+- `Collapse`: present only when the swarm collapsed; the lowest pairwise overlap, then either the single-agent suggestion or the agreement it confirms.
 
 ### Handoff
 
