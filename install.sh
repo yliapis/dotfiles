@@ -8,6 +8,7 @@
 #   BREW_BUNDLE=1 ./install.sh        # Linux: also run the Brewfile
 #   GUI_INSTALL=1 ./install.sh        # deprecated alias for BREW_BUNDLE=1
 #   HERDR_PLUGIN_INSTALL=1 ./install.sh   # also install herdr plugins
+#   INSTALL_PI=0 ./install.sh         # skip the pi coding agent
 #   APT_UPGRADE=1 ./install.sh        # Linux: also run apt update/upgrade
 #   SYNC_CODING_TOOLS=1 ./install.sh  # also run sync-coding-tools.sh
 #   SYNC_CODING_TOOLS_DEST=/path ./install.sh  # sync under /path (default: $HOME)
@@ -43,6 +44,9 @@
 #                         Opt in to scripts/install-herdr-plugins.sh when 1;
 #                         off by default in both modes. The script stays
 #                         runnable directly regardless of this setting.
+#   INSTALL_PI=1          Both modes: run scripts/install-pi.sh (the pi coding
+#                         agent, https://pi.dev) when 1. On by default; set to
+#                         0 to skip. The script stays runnable directly.
 #   SYNC_CODING_TOOLS=0   Both modes: run scripts/sync-coding-tools.sh when 1.
 #                         Off by default. make install and make refresh pass
 #                         SYNC_CODING_TOOLS=1 unless you override it.
@@ -76,6 +80,7 @@ RERUN_INSTALL=${RERUN_INSTALL:-0}
 REFRESH_BREWFILE=${REFRESH_BREWFILE:-1}
 REFRESH_SCRIPTS=${REFRESH_SCRIPTS:-1}
 HERDR_PLUGIN_INSTALL=${HERDR_PLUGIN_INSTALL:-0}
+INSTALL_PI=${INSTALL_PI:-1}
 SYNC_CODING_TOOLS=${SYNC_CODING_TOOLS:-0}
 SYNC_CODING_TOOLS_DEST=${SYNC_CODING_TOOLS_DEST:-$HOME}
 APT_UPGRADE=${APT_UPGRADE:-0}
@@ -94,7 +99,7 @@ unset HOMEBREW_TAILSCALE_HEADLESS
 export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1
 
 print_usage() {
-  sed -n '4,32p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
+  sed -n '4,33p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -144,6 +149,10 @@ run_install_scripts() {
     [ -f "$script" ] || continue
     if [ "$script" = "$DOTFILES_ROOT/scripts/install-herdr-plugins.sh" ] && [ "$HERDR_PLUGIN_INSTALL" != "1" ]; then
       echo "HERDR_PLUGIN_INSTALL not set to 1; skipping $(basename "$script")"
+      continue
+    fi
+    if [ "$script" = "$DOTFILES_ROOT/scripts/install-pi.sh" ] && [ "$INSTALL_PI" != "1" ]; then
+      echo "INSTALL_PI not set to 1; skipping $(basename "$script")"
       continue
     fi
     echo "running $(basename "$script")"
