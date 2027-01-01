@@ -11,6 +11,7 @@
 #   INSTALL_PI=0 ./install.sh         # skip the pi coding agent
 #   INSTALL_RUST=1 ./install.sh       # also install Rust (rustup)
 #   UNINSTALL_RUST=1 ./install.sh     # remove Rust; DELETES ~/.cargo AND ~/.rustup
+#   INSTALL_SNAPS=1 ./install.sh      # Linux: also install the snap packages
 #   BACKUP_OLD_DOTFILES=1 ./install.sh    # back up the home files it overwrites
 #   APT_UPGRADE=1 ./install.sh        # Linux: also run apt update/upgrade
 #   SYNC_CODING_TOOLS=1 ./install.sh  # also run sync-coding-tools.sh
@@ -56,6 +57,9 @@
 #   UNINSTALL_RUST=0      Both modes: when 1, remove that Rust if present.
 #                         Overrides INSTALL_RUST. DELETES ~/.cargo and ~/.rustup,
 #                         including programs from `cargo install`.
+#   INSTALL_SNAPS=0       Both modes, Linux only: run scripts/install-snaps.sh
+#                         (snap packages) when 1. Off by default. Fails if snap
+#                         is not installed.
 #   BACKUP_OLD_DOTFILES=0 Install, and refresh with RERUN_INSTALL=1: these
 #                         overwrite the $HOME copies of the home-config/ files.
 #                         When 1, first copy each one that differs to
@@ -104,6 +108,7 @@ HERDR_PLUGIN_INSTALL=${HERDR_PLUGIN_INSTALL:-0}
 INSTALL_PI=${INSTALL_PI:-1}
 INSTALL_RUST=${INSTALL_RUST:-0}
 UNINSTALL_RUST=${UNINSTALL_RUST:-0}
+INSTALL_SNAPS=${INSTALL_SNAPS:-0}
 BACKUP_OLD_DOTFILES=${BACKUP_OLD_DOTFILES:-0}
 SYNC_CODING_TOOLS=${SYNC_CODING_TOOLS:-0}
 SYNC_CODING_TOOLS_DEST=${SYNC_CODING_TOOLS_DEST:-$HOME}
@@ -181,6 +186,10 @@ run_install_scripts() {
     fi
     if [ "$script" = "$DOTFILES_ROOT/scripts/install-rust.sh" ] && [ "$INSTALL_RUST" != "1" ] && [ "$UNINSTALL_RUST" != "1" ]; then
       echo "INSTALL_RUST not set to 1; skipping $(basename "$script")"
+      continue
+    fi
+    if [ "$script" = "$DOTFILES_ROOT/scripts/install-snaps.sh" ] && [ "$INSTALL_SNAPS" != "1" ]; then
+      echo "INSTALL_SNAPS not set to 1; skipping $(basename "$script")"
       continue
     fi
     echo "running $(basename "$script")"
@@ -483,8 +492,6 @@ do_refresh() {
   if [[ "$REFRESH_SCRIPTS" == "1" ]]; then
     run_step "install scripts" run_install_scripts
   fi
-
-  # TODO: add snap refresh script
 
   if (( ${#REFRESH_FAILURES[@]} )); then
     echo "dotfiles refresh finished with failures: ${REFRESH_FAILURES[*]}"

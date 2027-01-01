@@ -57,7 +57,6 @@ Not drawn:
   material.
 - The `marketplace.json` files in `.claude-plugin/`, `.cursor-plugin/`, and
   `.agents/plugins/`, which `make sync` copies along with the plugins.
-- `scripts/snap-installs.sh`, which you run by hand.
 
 `repo-structure.png` is a render of this diagram. Render it again after you
 change the source.

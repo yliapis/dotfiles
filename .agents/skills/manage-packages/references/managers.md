@@ -8,7 +8,7 @@ Read this from `SKILL.md` before the first edit. Paths are repo-relative.
 |---|---|---|
 | `brew` | `Brewfile` | Homebrew formulae, casks, taps, and `vscode` extensions that live in the Brewfile |
 | `mas` | `mas.Brewfile` | Homebrew + Mac App Store (`brew bundle` runs `mas` lines); installed when `BREW_BUNDLE_MAS=1` |
-| `snap` | `scripts/snap-installs.sh` | Ubuntu snap lines (`sudo snap install …`) |
+| `snap` | `scripts/install-snaps.sh` | Ubuntu snap lines (`sudo snap install …`); installed when `INSTALL_SNAPS=1` |
 | `uv` | `scripts/install-doc-tools.sh` | `uv tool install` specs |
 | `vscode` | `Brewfile` (`vscode "…"` lines) | VS Code / Cursor extension ids |
 
@@ -135,7 +135,7 @@ Double quotes are the Brewfile default. Do not restyle neighbors.
 
 ## Snap, uv, and Linux official installers
 
-`scripts/snap-installs.sh` is a linear list of `sudo snap install` lines
+`scripts/install-snaps.sh` is a linear list of `sudo snap install` lines
 (`--classic` when the snap requires it). Insert next to related snaps.
 Do not add a snap when the user asked for Homebrew.
 
