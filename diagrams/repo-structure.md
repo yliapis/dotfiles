@@ -7,7 +7,7 @@ flowchart TB
   subgraph repo["dotfiles repo"]
     mac["scripts/<br/>Mac settings,<br/>Pi-hole, SSH"]
     pkgs["Brewfile<br/>mas.Brewfile<br/>scripts/<br/>install-*.sh"]
-    home["home-config/<br/>vim, tmux, shell"]
+    home["home-config/<br/>vim, tmux, shell,<br/>Cursor MCP"]
     subgraph ai["ai-coding/"]
       plugins["plugins/<br/>commands<br/>skills<br/>agents"]
       hooks["hooks/<br/>cloud agent<br/>setup"]
@@ -38,13 +38,15 @@ Arrows run from a source to the place it is copied, installed, or run. The label
 is the command that does it. `make install` and `make refresh` also run
 `make sync`.
 
+- `make refresh` skips `mas.Brewfile` unless you set `BREW_BUNDLE_MAS=1`.
 - The project mirrors are generated. Edit `ai-coding/plugins/` and
   `ai-coding/hooks/` instead.
 - `.agents` gets skills only, and `.pi` gets commands only.
 - On the cloud VM, Cursor runs `ai-coding/hooks/` directly. Claude Code runs the
   copy in `.claude/hooks/`.
 - The cloud VM clones this repo, so the project mirrors are already there and no
-  sync runs at boot. Cloud agents on other repos do not get them.
+  sync runs at boot. Cloud agents on other repos do not get them. For those, add
+  this repo as a plugin marketplace in your Claude or Cursor account.
 
 Not drawn:
 
