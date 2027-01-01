@@ -137,6 +137,7 @@ cask_args appdir: "/Applications" if OS.mac?
 # web browers
 cask "brave-browser" if OS.mac?
 cask "google-chrome" if OS.mac?
+cask "thebrowsercompany-dia" if OS.mac?
 
 # communication
 cask 'discord' if OS.mac?
