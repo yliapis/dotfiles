@@ -1,14 +1,19 @@
 ---
 id: TKT-025
 title: install.sh is written to be executed but README tells users to source it
-status: To Do
-assignee: []
-created_date: '2026-09-08 19:30'
-updated_date: '2026-09-08 21:40'
+status: Done
+assignee:
+  - '@claude'
+created_date: '2026-09-08T19:30:00Z'
+updated_date: '2027-01-01T07:58:57Z'
+field_updated_at:
+  status: '2027-01-01T07:58:57.356Z'
+  assignee: '2027-01-01T07:58:33.570Z'
+  content: '2027-01-01T07:58:57.356Z'
 labels:
   - install
   - readme
-  - 'estimate:M'
+  - estimate:M
   - critique-composer-2026-07-12
   - critique-kimi-2026-07-26
   - critique-opus-2026-08-16
@@ -29,12 +34,20 @@ references:
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:220-221
   - >-
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:223-224
-  - 'README.md:6'
-  - 'install.sh:51'
-  - 'docs/reports/repo-critique-visualizations-2026-07-24.html:481-545'
+  - README.md:6
+  - install.sh:51
+  - docs/reports/repo-critique-visualizations-2026-07-24.html:481-545
 priority: high
 type: fix
 ordinal: 23000
+workflow_history:
+  - at: '2027-01-01T07:58:33Z'
+    from: To Do
+    status: In Progress
+  - at: '2027-01-01T07:58:57Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -60,8 +73,14 @@ Composer swarm critique 2026-07-12 (critical), Kimi critique 2026-07-26 (major),
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 README.md and the install.sh header name exactly one supported invocation, and any other documented form either behaves identically or fails fast with a message
-- [ ] #2 Sourcing install.sh from bash and from zsh in a foreign cwd (e.g. /tmp) does not terminate the caller's shell, does not resolve DOTFILES_ROOT to the cwd, and leaves no exported variable, cwd change, or loop variable behind
-- [ ] #3 ./install.sh executed from a foreign cwd resolves DOTFILES_ROOT to the repository root
-- [ ] #4 zsh -n install.sh passes
+- [x] #1 README.md and the install.sh header name exactly one supported invocation, and any other documented form either behaves identically or fails fast with a message
+- [x] #2 Sourcing install.sh from bash and from zsh in a foreign cwd (e.g. /tmp) does not terminate the caller's shell, does not resolve DOTFILES_ROOT to the cwd, and leaves no exported variable, cwd change, or loop variable behind
+- [x] #3 ./install.sh executed from a foreign cwd resolves DOTFILES_ROOT to the repository root
+- [x] #4 zsh -n install.sh passes
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Made ./install.sh the one supported way to run the script: README.md and the header name it (make install executes the same file), and a guard ahead of every assignment refuses to run when sourced. AC1: no mention of sourcing remains outside samples and tickets. AC2: sourcing from /tmp in bash 3.2, bash, and zsh, both non-interactive and interactive, returns 1 with a message; the caller survives with the same cwd and exports, and DOTFILES_ROOT and script stay unset. AC3: --help run from /tmp traces DOTFILES_ROOT to the repository root. AC4: zsh -n install.sh exits 0.
+<!-- SECTION:FINAL_SUMMARY:END -->
