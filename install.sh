@@ -9,6 +9,8 @@
 #   GUI_INSTALL=1 ./install.sh        # deprecated alias for BREW_BUNDLE=1
 #   HERDR_PLUGIN_INSTALL=1 ./install.sh   # also install herdr plugins
 #   INSTALL_PI=0 ./install.sh         # skip the pi coding agent
+#   INSTALL_RUST=1 ./install.sh       # also install Rust (rustup)
+#   UNINSTALL_RUST=1 ./install.sh     # remove Rust; DELETES ~/.cargo AND ~/.rustup
 #   BACKUP_OLD_DOTFILES=1 ./install.sh    # back up the home files it overwrites
 #   APT_UPGRADE=1 ./install.sh        # Linux: also run apt update/upgrade
 #   SYNC_CODING_TOOLS=1 ./install.sh  # also run sync-coding-tools.sh
@@ -48,6 +50,12 @@
 #   INSTALL_PI=1          Both modes: run scripts/install-pi.sh (the pi coding
 #                         agent, https://pi.dev) when 1. On by default; set to
 #                         0 to skip. The script stays runnable directly.
+#   INSTALL_RUST=0        Both modes: run scripts/install-rust.sh (Rust via
+#                         https://rustup.rs) when 1. Off by default. Installs
+#                         Rust, or updates it if rustup is already there.
+#   UNINSTALL_RUST=0      Both modes: when 1, remove that Rust if present.
+#                         Overrides INSTALL_RUST. DELETES ~/.cargo and ~/.rustup,
+#                         including programs from `cargo install`.
 #   BACKUP_OLD_DOTFILES=0 Install, and refresh with RERUN_INSTALL=1: these
 #                         overwrite the $HOME copies of the home-config/ files.
 #                         When 1, first copy each one that differs to
@@ -94,6 +102,8 @@ REFRESH_BREWFILE=${REFRESH_BREWFILE:-1}
 REFRESH_SCRIPTS=${REFRESH_SCRIPTS:-1}
 HERDR_PLUGIN_INSTALL=${HERDR_PLUGIN_INSTALL:-0}
 INSTALL_PI=${INSTALL_PI:-1}
+INSTALL_RUST=${INSTALL_RUST:-0}
+UNINSTALL_RUST=${UNINSTALL_RUST:-0}
 BACKUP_OLD_DOTFILES=${BACKUP_OLD_DOTFILES:-0}
 SYNC_CODING_TOOLS=${SYNC_CODING_TOOLS:-0}
 SYNC_CODING_TOOLS_DEST=${SYNC_CODING_TOOLS_DEST:-$HOME}
@@ -113,7 +123,7 @@ unset HOMEBREW_TAILSCALE_HEADLESS
 export HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1
 
 print_usage() {
-  sed -n '4,34p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
+  sed -n '4,36p' "$DOTFILES_ROOT/install.sh" | sed 's/^# //'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -167,6 +177,10 @@ run_install_scripts() {
     fi
     if [ "$script" = "$DOTFILES_ROOT/scripts/install-pi.sh" ] && [ "$INSTALL_PI" != "1" ]; then
       echo "INSTALL_PI not set to 1; skipping $(basename "$script")"
+      continue
+    fi
+    if [ "$script" = "$DOTFILES_ROOT/scripts/install-rust.sh" ] && [ "$INSTALL_RUST" != "1" ] && [ "$UNINSTALL_RUST" != "1" ]; then
+      echo "INSTALL_RUST not set to 1; skipping $(basename "$script")"
       continue
     fi
     echo "running $(basename "$script")"
