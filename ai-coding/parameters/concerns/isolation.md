@@ -37,7 +37,8 @@ commands against the calling worktree or any sibling.
   out, a 1-based index suffix (`-1`, `-2`, ...) is appended per member.
   agent-swarm's `staged` and `pipeline` topologies dispatch each wave or stage
   under its own name (`<slug>-w<j>`, `<slug>-s<i>`), so that suffix numbers
-  members within one wave or stage rather than across the swarm.
+  members within one wave or stage rather than across the swarm. When a name
+  is already taken, worktree-task adds a shared `-r<k>` suffix before the index.
 - **Propagation:** rewrite — each member gets the suffixed variant. See
   [propagation.md](../propagation.md).
 - **Used by:** worktree-task, designer, meta-prompt
