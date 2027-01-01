@@ -3,13 +3,18 @@ id: TKT-030
 title: >-
   detect_shell rejects zsh and bash at standard paths, including the zsh the
   Brewfile installs
-status: To Do
-assignee: []
-created_date: '2026-09-08 19:30'
-updated_date: '2026-09-08 21:40'
+status: Done
+assignee:
+  - '@claude'
+created_date: '2026-09-08T19:30:00Z'
+updated_date: '2027-01-01T07:59:13Z'
+field_updated_at:
+  status: '2027-01-01T07:59:13.313Z'
+  assignee: '2027-01-01T07:58:58.385Z'
+  content: '2027-01-01T07:59:13.313Z'
 labels:
   - install
-  - 'estimate:XS'
+  - estimate:XS
   - critique-fable-2026-07-12
   - critique-composer-2026-07-12
   - critique-opus-2026-08-16
@@ -24,11 +29,19 @@ references:
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:150-152
   - >-
     docs/reports/bootstrap-critique-agent-swarm-5-claude-opus-5-1m-2026-08-16T18-46-48Z.md:197
-  - 'install.sh:163-180'
-  - 'docs/reports/repo-critique-visualizations-2026-07-24.html:481-545'
+  - install.sh:163-180
+  - docs/reports/repo-critique-visualizations-2026-07-24.html:481-545
 priority: medium
 type: fix
 ordinal: 28000
+workflow_history:
+  - at: '2027-01-01T07:58:58Z'
+    from: To Do
+    status: In Progress
+  - at: '2027-01-01T07:59:13Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -55,7 +68,13 @@ Fable 2026-07-12 (major), Composer 2026-07-12 (major, 2/10), Opus 2026-08-16 (ma
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Shell detection accepts any $SHELL whose basename is zsh or bash (or detects the running shell), and still rejects other shells with a message
-- [ ] #2 SHELL=/usr/bin/zsh, SHELL=/home/linuxbrew/.linuxbrew/bin/zsh, SHELL=/usr/local/bin/zsh, and SHELL=/usr/local/bin/bash each select the matching profile file
-- [ ] #3 The comment above ensure_dotfiles_shell_extras_source describes the single-entrypoint behavior accurately
+- [x] #1 Shell detection accepts any $SHELL whose basename is zsh or bash (or detects the running shell), and still rejects other shells with a message
+- [x] #2 SHELL=/usr/bin/zsh, SHELL=/home/linuxbrew/.linuxbrew/bin/zsh, SHELL=/usr/local/bin/zsh, and SHELL=/usr/local/bin/bash each select the matching profile file
+- [x] #3 The comment above ensure_dotfiles_shell_extras_source describes the single-entrypoint behavior accurately
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+detect_shell now compares the basename of $SHELL instead of four absolute paths. AC1: nine zsh/bash paths are accepted; fish, sh, rzsh, and an empty SHELL still exit 1 with a message. AC2: /usr/bin/zsh, /home/linuxbrew/.linuxbrew/bin/zsh, and /usr/local/bin/zsh select ~/.zshrc, and /usr/local/bin/bash selects ~/.bashrc, running the function under both zsh and bash. AC3: the comment now says the one shared entrypoint sets up whichever shell is running it, matching home-config/.shell_extras.sh.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -181,7 +181,7 @@ copy_home_config() {
 }
 
 # Managed shell extras: single source line in ~/.zshrc / ~/.bashrc that points at
-# the shared entrypoint. The entrypoint dispatches to the per-shell extras file.
+# the shared entrypoint, which sets up tools for whichever shell is running it.
 ensure_dotfiles_shell_extras_source() {
   local snippet="$HOME/.shell_extras.sh"
   if [ ! -f "$snippet" ]; then
@@ -216,10 +216,10 @@ detect_platform() {
 }
 
 detect_shell() {
-  if [ "$SHELL" = "/bin/zsh" ] || [ "$SHELL" = "/opt/homebrew/bin/zsh" ]; then
+  if [ "${SHELL##*/}" = "zsh" ]; then
     echo "zsh detected"
     SHELL_DETECTED="zsh"
-  elif [ "$SHELL" = "/bin/bash" ] || [ "$SHELL" = "/opt/homebrew/bin/bash" ]; then
+  elif [ "${SHELL##*/}" = "bash" ]; then
     echo "bash detected"
     SHELL_DETECTED="bash"
   else
