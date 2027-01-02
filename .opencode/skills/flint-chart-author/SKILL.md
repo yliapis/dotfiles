@@ -37,47 +37,27 @@ First decide which workflow the user is asking for:
 - **Spec authoring only:** return a `ChartAssemblyInput` or its
   `semantic_types` + `chart_spec` pieces. Do not install packages or write
   renderer code unless asked.
-- **MCP chart output:** if Flint MCP tools are available, **default to
-  `create_chart_view`** whenever the user asks to see a chart — it opens an
-  interactive, live-rendered view with a customization panel, and it validates
-  the spec for you. Only fall back to `render_chart` (PNG/SVG) when the host has
-  no App UI support or the user explicitly wants a static image. Use
-  `validate_chart` to check a spec without rendering, `compile_chart` when the
-  user wants backend-native JSON, and `list_chart_types` when you need the
-  supported chart catalog.
+- **MCP chart output:** if the Flint MCP tools are available and the user asks
+  to see a chart, **use `create_chart_view`**. It validates the spec and opens an
+  interactive view. If the host has no App UI support, or the user asks for a
+  static image, use `render_chart` (PNG/SVG). To validate a spec without a
+  render, use `validate_chart`. For backend-native JSON, use `compile_chart`. For
+  the supported chart types, use `list_chart_types`.
 - **Project integration, only when the user asks for code:** add Flint to an
   app, notebook, script, or agentic product, install/import the library, and
   call an assembler in code. Keep the same `ChartAssemblyInput` contract, then
   let the host render the backend result.
 
-For MCP clients, the server can run with `npx`:
+For MCP clients, run the server with `npx`. Keep the version pinned, so that each
+run uses the same code:
 
 ```bash
-npx -y flint-chart-mcp
+npx -y flint-chart-mcp@1.2.2
 ```
 
-For JavaScript or TypeScript projects, install Flint first and add only the
-renderer peer dependencies needed by the backend you will render:
-
-```bash
-npm install flint-chart
-npm install vega vega-lite vega-embed  # browser Vega-Lite rendering
-npm install echarts                    # ECharts rendering
-npm install chart.js                   # Chart.js rendering
-```
-
-Then compile with the requested backend:
-
-```ts
-import { assembleChartjs, assembleECharts, assembleVegaLite } from 'flint-chart';
-
-const vegaLiteSpec = assembleVegaLite(input);
-const echartsOption = assembleECharts(input);
-const chartjsConfig = assembleChartjs(input);
-```
-
-Python support is planned for a later release. Until the PyPI package is
-published, use the npm package or MCP server for released workflows.
+If the user asks for code in a JavaScript or TypeScript project, read
+[references/project-integration.md](references/project-integration.md). It gives
+the install commands and the assembler calls.
 
 ```ts
 interface ChartAssemblyInput {
@@ -120,7 +100,7 @@ Use the binding mode that matches the runtime. Do not mix them.
   pattern is for generated code, not for MCP tool calls.
 
 For spec-only answers, return the `semantic_types` and `chart_spec` pieces and
-state how the host should bind data. In the worked examples below, `data` is
+state how the host should bind data. In the worked examples, `data` is
 shown as `{ values: [] }` to signal "host binds this" — focus on `chart_spec`
 and `semantic_types`.
 
@@ -148,24 +128,10 @@ not just the column names, and watch for:
 
 ## Post-Flint style customization
 
-Stay at the Flint level for structure (data, chart type, channels, transforms,
-sizing, properties) — Flint specs stay portable and regenerate safely. Drop to
-backend JSON only after a valid Flint chart exists, and only for a narrow
-presentation change Flint does not expose (exact axis/legend/mark styling,
-titles, annotations, reference lines, layout polish). Never use it to change the
-data, chart type, field mappings, or transforms — fix those upstream.
-
-For a Vega-Lite-specific style tweak:
-
-1. Author and validate the Flint `ChartAssemblyInput`.
-2. Render or inspect the Flint chart first, when possible.
-3. Call `compile_chart` with `backend: "vegalite"`.
-4. Make the smallest necessary style/presentation edit to the returned
-  Vega-Lite spec.
-5. Render the edited spec in the host environment with a Vega-Lite renderer.
-
-This edited Vega-Lite spec is no longer a portable Flint spec. Do not send it to
-`render_chart`; use `render_chart` only for Flint `ChartAssemblyInput`.
+Use Flint for the data, chart type, channels, transforms, size, and properties.
+If Flint cannot express a presentation change, read
+[references/post-flint-style.md](references/post-flint-style.md) before you edit
+backend JSON. Do not send edited Vega-Lite JSON to `render_chart`.
 
 ## Step 1 — pick `chartType`
 
@@ -335,201 +301,23 @@ If you don't know, use `Quantity` for numbers, `Category` for strings,
 
 ## Chart-level properties (`chartProperties`)
 
-`chartProperties` is an optional per-chart tuning map. Set a property only
-when the user asks for that behavior — defaults are sensible. These are
-**design choices**, not styling overrides (colors/fonts/ticks are still
-derived). Values are clamped to the ranges shown.
+`chartProperties` is an optional tuning map for one chart. Set a property only
+when the user asks for that behavior. Before you set a property, read
+[references/chart-properties.md](references/chart-properties.md). It gives the
+name, range, and default of each property. Do not guess a property name.
 
-| Chart type | Property | Type / range (default) | Effect |
-|---|---|---|---|
-| Bar Chart | `cornerRadius` | 0–15 (0) | Round bar corners (px) |
-| Area / Stacked Bar | `stackMode` | `stacked` \| `normalize` \| `center` \| `layered` (unset) | Stacking behavior; `normalize` = 100%, `center` = streamgraph |
-| Grouped Bar / Boxplot | `dodge` | `auto` \| `local` \| `global` (`auto`) | `local` compacts sparse groups per category; `global` preserves aligned group lanes; leave `auto` unless the user requests one |
-| Line / Area / Sparkline | `interpolate` | `linear` \| `monotone` \| `step` \| `step-before` \| `step-after` \| `basis` \| `cardinal` \| `catmull-rom` (`linear`) | Curve shape |
-| Line / ECDF Plot | `showPoints` | boolean (false) | Draw point markers on the line |
-| Sparkline | `baseline` | `mean` \| `zero` \| `median` \| `none` (`mean`) | Reference line per spark row |
-| Sparkline | `trendWidth` | 80–600 (240) | Mini line-plot width (px) |
-| Boxplot | `whiskerMethod` | `iqr` \| `minmax` (`iqr`) | Whisker rule (Tukey 1.5×IQR vs min–max) |
-| Boxplot | `showOutliers` | boolean (true) | Show outlier points (Tukey only) |
-| Area | `opacity` | 0.1–1 (0.7) | Fill opacity |
-| Scatter | `opacity` | 0.1–1 (1) | Point opacity |
-| Strip Plot | `stepWidth` | 10–100 (20) | Jitter spread |
-| Strip Plot | `pointSize` | 0–150 (0=auto) | Point size |
-| Strip Plot | `opacity` | 0–1 (0=auto) | Point opacity |
-| Histogram | `binCount` | 5–50 (10) | Number of bins |
-| Density Plot | `bandwidth` | 0.05–2 (0=auto) | Kernel bandwidth |
-| Pie Chart | `innerRadius` | 0–100 (0) | Donut hole size (>0 → donut) |
-| Pie / Rose | `sortSlices` | `none` \| `descending` \| `ascending` (`none`) | Order wedges and their legend by slice value |
-| Rose Chart | `alignment` | `left` \| `center` (`left`) | Wedge alignment |
-| Rose Chart | `padAngle` | 0–0.1 (0) | Gap between slices |
-| Lollipop | `dotSize` | 20–300 (80) | Circle size (px) |
-| Waterfall | `cornerRadius` | 0–8 (0) | Round bar corners |
-| Waterfall | `totals` | `auto` \| `none` \| `first` \| `last` \| `both` (`auto`) | Which bars anchor to zero as totals (only when no Type column) |
-| Waterfall | `showTextLabels` | boolean (false) | Render value labels on bars |
-| Regression | `regressionMethod` | `linear` \| `log` \| `exp` \| `pow` \| `quad` \| `poly` (`linear`) | Fit method |
-| Regression | `polyOrder` | 1–5 (3) | Polynomial order (when `poly`) |
-| Radar | `filled` | boolean (true) | Fill the polygon |
-| Radar | `fillOpacity` | 0–0.5 (0.15) | Polygon fill opacity |
-| Radar | `strokeWidth` | 0.5–4 (1.5) | Line width |
-| KPI Card | `behindThreshold` | 0–1 (0.5) | Value/goal ratio cutoff for color |
-| Map | `region` | `us` \| `world` \| `auto` (`auto`) | Geographic scope |
-| Map | `projection` | `mercator` \| `equalEarth` \| `orthographic` \| `stereographic` \| `conic` \| `mollweide` | Map projection |
+## Parameter overrides
 
-**Cross-cutting properties** (apply to position/faceted charts when
-relevant; set only to force non-default behavior):
-
-- `independentYAxis` (boolean) — faceted charts: give each panel its own
-  y-scale.
-- `logScale_x` / `logScale_y` (boolean) — force a logarithmic axis.
-- `includeZero_x` / `includeZero_y` (boolean) — force the axis to include 0.
-- `xAxisType` / `yAxisType` (`temporal` | `nominal`) — force a temporal
-  field to render as discrete bands (or vice-versa).
-
-## Parameter overrides — when to reach for them
-
-Overrides exist, but prefer letting semantic types drive decisions. Reach
-for an override only when the user's intent genuinely conflicts with the
-default:
-
-- **Force an aggregation:** `encodings.y = { field: "sales", aggregate: "sum" }`.
-- **Sort a category axis by its measure:** `encodings.x = { field: "name", sortBy: "y", sortOrder: "descending" }`.
-- **Pick a color scheme:** `encodings.color = { field: "region", scheme: "tableau10" }`.
-- **Override an inferred type:** `encodings.x = { field: "year", type: "ordinal" }` (e.g. treat a year as discrete bands).
-- **Resize the chart:** Flint sizes from two numbers — `baseSize` (the *target*
-  it aims for, default 400×320) and `canvasSize` (a *hard ceiling* it may never
-  exceed). With dense data the chart stretches from base toward the ceiling.
-  - Want a comfortable size that may grow for dense data → set `chart_spec.baseSize = { width, height }`.
-  - Want a fixed slot it must fit inside → set `chart_spec.canvasSize = { width, height }` alone; the chart fills it and shrinks to fit, never overflowing. *What you ask for is what you get.*
-  - Both → aims for `baseSize`, grows toward `canvasSize`, never beyond.
-- **Force log / zero baseline:** the `logScale_*` / `includeZero_*` chart
-  properties above.
-
-Global layout tuning lives in the top-level `options` object (e.g.
-`addTooltips`, band padding, facet sizing). It is rarely needed for
-authoring — omit it unless asked.
+Let the semantic types control the result. If the user asks for something that
+the defaults do not give, read "Parameter overrides" in
+[references/chart-properties.md](references/chart-properties.md). It covers
+aggregation, sort order, color scheme, field type, chart size, and axis baseline.
 
 ## Worked examples
 
-In each example `data` is a placeholder — the host binds real rows or a
-URL. You author only `chart_spec` and `semantic_types`.
-
-### Scatter plot
-
-User: "Plot car weight vs fuel economy, colored by origin."
-
-```json
-{
-  "data": { "values": [] },
-  "semantic_types": {
-    "weight": "Quantity",
-    "mpg": "Quantity",
-    "origin": "Country"
-  },
-  "chart_spec": {
-    "chartType": "Scatter Plot",
-    "encodings": {
-      "x": { "field": "weight" },
-      "y": { "field": "mpg" },
-      "color": { "field": "origin" }
-    },
-    "baseSize": { "width": 400, "height": 300 }
-  }
-}
-```
-
-### Revenue bar chart with facets, sorted by value
-
-User: "Show revenue by product line, biggest first, one panel per region."
-
-```json
-{
-  "data": { "values": [] },
-  "semantic_types": {
-    "product_line": "Category",
-    "revenue": "Amount",
-    "region": "Region"
-  },
-  "chart_spec": {
-    "chartType": "Bar Chart",
-    "encodings": {
-      "x": { "field": "product_line", "sortBy": "y", "sortOrder": "descending" },
-      "y": { "field": "revenue" },
-      "column": { "field": "region" }
-    }
-  }
-}
-```
-
-### Time series, multiple series (wide → long via array)
-
-User: "Line chart of monthly sales and profit."
-
-```json
-{
-  "data": { "values": [] },
-  "semantic_types": {
-    "month": "YearMonth",
-    "sales": "Amount",
-    "profit": "Profit"
-  },
-  "chart_spec": {
-    "chartType": "Line Chart",
-    "encodings": {
-      "x": { "field": "month" },
-      "y": ["sales", "profit"]
-    },
-    "chartProperties": { "interpolate": "monotone", "showPoints": true }
-  }
-}
-```
-
-### Donut chart (Pie + innerRadius), value on `size`
-
-User: "Show market share by vendor as a donut."
-
-Pie/donut maps the slice value to `size` (rendered as angle) and the
-category to `color`. Data is already long (one row per vendor).
-
-```json
-{
-  "data": { "values": [] },
-  "semantic_types": {
-    "vendor": "Category",
-    "share": "Percentage"
-  },
-  "chart_spec": {
-    "chartType": "Pie Chart",
-    "encodings": {
-      "size": { "field": "share" },
-      "color": { "field": "vendor" }
-    },
-    "chartProperties": { "innerRadius": 60 }
-  }
-}
-```
-
-### Bullet chart (KPI vs target)
-
-User: "Show each rep's sales against their quota."
-
-```json
-{
-  "data": { "values": [] },
-  "semantic_types": {
-    "rep": "Name",
-    "sales": "Amount",
-    "quota": "Amount"
-  },
-  "chart_spec": {
-    "chartType": "Bullet Chart",
-    "encodings": {
-      "y": { "field": "rep" },
-      "x": { "field": "sales" },
-      "goal": { "field": "quota" }
-    }
-  }
-}
-```
+If you are not sure how to write the spec, read
+[references/examples.md](references/examples.md). It has a scatter plot, a
+faceted bar chart, a multi-series line chart, a donut chart, and a bullet chart.
 
 ## What you should NOT do
 
@@ -561,7 +349,8 @@ Before returning, verify:
 3. Every encoded field has an entry in `semantic_types` (specific type).
 4. Required channels for the chart type are present (e.g. Bullet→`goal`,
    Candlestick→`open/high/low/close`, Pie→`size`+`color`).
-5. Any `chartProperties` keys are valid for that chart type and in range.
+5. Any `chartProperties` keys are valid for that chart type and in range. Compare
+   them with [references/chart-properties.md](references/chart-properties.md).
 6. You did **not** inline large data or hand-tune derived styling.
 7. The data carries no embedded total/subtotal level (e.g. an `all` / `total`
    row) mixed with its components on a stacked, grouped, or colored channel.
