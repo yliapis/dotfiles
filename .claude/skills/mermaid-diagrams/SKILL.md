@@ -147,7 +147,7 @@ Default view: who pays whom, and for what.
 - Copy numbers with their currency and period, and keep targets apart from results: "target: 40 clinics".
 - A plan needs several diagrams. Offer the ones its material supports: a roadmap (`gantt` or `timeline`), a sales funnel (`flowchart`), use of funds (`sankey-beta`), competitors (`quadrantChart`), or what must be true for the plan to work (`flowchart` from the goal down to its assumptions).
 
-From "Clinics pay $149 a month. Two distributors refer them for 15% of first-year revenue. Patients book for free. We may charge insurers later":
+From "Clinics pay USD 149 a month. Two distributors refer them for 15% of first-year revenue. Patients book for free. We may charge insurers later":
 
 ```mermaid
 flowchart TB
@@ -158,7 +158,7 @@ flowchart TB
   insurer["Insurers, later"]:::unknown
 
   dist -->|"refer"| clinic
-  clinic ==>|"$149 per month"| product
+  clinic ==>|"USD 149 per month"| product
   product ==>|"15% of first-year revenue"| dist
   patient -->|"book for free"| product
   insurer -.->|"price TBD"| product
@@ -197,7 +197,7 @@ These render without an error, and the picture is wrong:
 | `Phase 1: build :a, …` in a gantt | `Phase 1`, and later tasks move | `Phase 1#58; build :a, …` |
 | `after` an unknown gantt id | the task starts today | the declared id |
 | timeline periods above the first `section` | dropped | all periods in sections, or none |
-| `$40` in a sankey | 0 | `40` |
+| a dollar sign before a sankey value | 0 | the number only: `40` |
 
 These stop the render:
 
