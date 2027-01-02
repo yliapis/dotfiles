@@ -2,14 +2,18 @@
 
 Shell configuration, packages, and AI coding tools for macOS and Linux.
 
+## Repo architecture
+
+[`diagrams/repo-structure.md`](diagrams/repo-structure.md) shows the main parts of this repo and where each one goes.
+
+## Install
+
 ```sh
 ./install.sh        # install
 make install        # install, and also sync the AI coding tools
 make refresh        # upgrade an existing installation, and also sync
 make help           # list all targets
 ```
-
-[`diagrams/repo-structure.md`](diagrams/repo-structure.md) shows the main parts of this repo and where each one goes.
 
 The header of `install.sh` lists the options. For example, `make refresh SYNC_CODING_TOOLS=0` skips the sync, and `INSTALL_PI=0` skips the [pi](https://pi.dev) coding agent.
 
