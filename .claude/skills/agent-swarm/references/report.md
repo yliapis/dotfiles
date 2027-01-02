@@ -65,7 +65,7 @@ Present this section when validation fails before dispatch, in place of `### Swa
 
 ### Topology Preview
 
-Present this section whenever the resolved `{mode}` draws the topology — every mode except `default` — and render it before dispatch. One fenced ` ```mermaid ` block by default, a fenced plain block for `ascii`, or both for `both`, following the templates in the Topology Preview section. Under `interactive`, the go/no-go question follows this section in the same reply, ahead of `### Events`.
+Present this section whenever the resolved `{mode}` draws the topology — every mode except `default` — and render it before dispatch. One fenced `mermaid` code block by default, a fenced plain block for `ascii`, or both for `both`, following the templates in the Topology Preview section. Under `interactive`, the go/no-go question follows this section in the same reply, ahead of `### Events`.
 
 ### Plan Revision
 
