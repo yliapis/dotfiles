@@ -104,7 +104,9 @@ Unknown parameters or invalid values abort before side effects.
 ## Guardrails
 
 - MUST read and apply the live `ticket-crud` version-1 schema and identity
-  contracts. Fail closed on unknown schema names or versions.
+  contracts. They are in `references/ticket-contract.md` and
+  `references/worklist-contract.md` of the `ticket-crud` skill. Fail closed
+  on unknown schema names or versions.
 - MUST require the safe tracked/local baseline defined by preflight, an empty
   index, named branch, configured commit identity, and no merge, rebase,
   cherry-pick, revert, or bisect in progress. Explicit recovery of this
